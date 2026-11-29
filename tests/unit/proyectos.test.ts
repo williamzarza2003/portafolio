@@ -26,6 +26,15 @@ describe('proyectos', () => {
     expect(p.textos.en.decisiones.length).toBe(p.textos.es.decisiones.length);
   });
 
+  it.each(proyectos)('$nombre tiene dos cifras clave en los dos idiomas', (p) => {
+    expect(p.cifras.es).toHaveLength(2);
+    expect(p.cifras.en).toHaveLength(2);
+    p.cifras.es.forEach((c, i) => {
+      expect(c.valor.length).toBeLessThanOrEqual(8);
+      expect(p.cifras.en[i].etiqueta.trim()).not.toBe('');
+    });
+  });
+
   it.each(proyectos)('$nombre enlaza a la demo y al código por https', (p) => {
     expect(p.demo).toMatch(/^https:\/\//);
     expect(p.codigo).toMatch(/^https:\/\/github\.com\/williamzarza2003\//);

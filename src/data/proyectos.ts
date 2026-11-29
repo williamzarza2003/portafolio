@@ -49,6 +49,8 @@ export interface Proyecto {
   /** Captura de arriba del caso, si no conviene repetir la portada. */
   principal?: { escritorio: string; celular: string };
   capturas: Captura[];
+  /** Dos cifras que un reclutador entiende en un vistazo (la tercera es el Lighthouse). */
+  cifras: Bilingue<{ valor: string; etiqueta: string }[]>;
   textos: Bilingue<TextosProyecto>;
 }
 
@@ -88,6 +90,16 @@ export const proyectos: Proyecto[] = [
         },
       },
     ],
+    cifras: {
+      es: [
+        { valor: '6 ms', etiqueta: 'por búsqueda en PostgreSQL (antes, unos 350 ms)' },
+        { valor: '206', etiqueta: 'pruebas automáticas con Vitest y Playwright' },
+      ],
+      en: [
+        { valor: '6 ms', etiqueta: 'per search in PostgreSQL (down from about 350 ms)' },
+        { valor: '206', etiqueta: 'automated tests with Vitest and Playwright' },
+      ],
+    },
     textos: {
       es: {
         resumen: 'Marketplace para la triple frontera: tiendas de Paraguay, Brasil y Argentina, con precios en tu moneda.',
@@ -200,6 +212,16 @@ export const proyectos: Proyecto[] = [
         },
       },
     ],
+    cifras: {
+      es: [
+        { valor: '0', etiqueta: 'montos calculados en el navegador: los calcula la base' },
+        { valor: '8 de 8', etiqueta: 'tablas protegidas con Row Level Security' },
+      ],
+      en: [
+        { valor: '0', etiqueta: 'amounts calculated in the browser: the database does it' },
+        { valor: '8 of 8', etiqueta: 'tables protected with Row Level Security' },
+      ],
+    },
     textos: {
       es: {
         resumen: 'Sistema para casas de cambio: cotizaciones, compra y venta, caja con arqueo y la pizarra para la TV del local.',
@@ -302,6 +324,16 @@ export const proyectos: Proyecto[] = [
         },
       },
     ],
+    cifras: {
+      es: [
+        { valor: '78 KB', etiqueta: 'de JavaScript al cargar; el 3D y la AR llegan después' },
+        { valor: '1', etiqueta: 'modelo de Blender para fotos, web, AR y comercial' },
+      ],
+      en: [
+        { valor: '78 KB', etiqueta: 'of JavaScript on load; 3D and AR come later' },
+        { valor: '1', etiqueta: 'Blender model for photos, web, AR and the ad' },
+      ],
+    },
     textos: {
       es: {
         resumen: 'Sitio de un termo ficticio para tereré: 3D interactivo, realidad aumentada y un comercial, todo con un solo modelo.',
@@ -407,6 +439,16 @@ export const proyectos: Proyecto[] = [
         },
       },
     ],
+    cifras: {
+      es: [
+        { valor: '0', etiqueta: 'computadoras prendidas para recibir reservas' },
+        { valor: '15', etiqueta: 'pruebas, incluida la zona horaria de Paraguay' },
+      ],
+      en: [
+        { valor: '0', etiqueta: 'computers that must be on to receive bookings' },
+        { valor: '15', etiqueta: 'tests, including Paraguay’s time zone' },
+      ],
+    },
     textos: {
       es: {
         resumen: 'Sitio de una cafetería con reservas que llegan al celular del dueño por Telegram, aunque no haya ninguna PC prendida.',
@@ -509,6 +551,16 @@ export const proyectos: Proyecto[] = [
         },
       },
     ],
+    cifras: {
+      es: [
+        { valor: '18', etiqueta: 'pruebas de la lógica, separada de la interfaz' },
+        { valor: '4', etiqueta: 'controles antes de aceptar un JSON importado' },
+      ],
+      en: [
+        { valor: '18', etiqueta: 'tests of the logic, kept apart from the UI' },
+        { valor: '4', etiqueta: 'checks before accepting an imported JSON file' },
+      ],
+    },
     textos: {
       es: {
         resumen: 'Panel para organizar las tecnologías que uso y estudio, con importación y exportación validadas.',

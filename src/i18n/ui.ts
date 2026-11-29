@@ -40,7 +40,7 @@ export const ui = {
     'hero.rol': 'Desarrollador web en Ciudad del Este, Paraguay',
     'hero.titulo': 'Sitios y sistemas web, del diseño a la base de datos.',
     'hero.bajada':
-      'Estudio Ingeniería en Informática y construyo con React, TypeScript y PostgreSQL. Cada proyecto de abajo está publicado y se puede usar.',
+      'Estudio Ingeniería en Informática y construyo con React, TypeScript y PostgreSQL. Busco trabajo remoto y proyectos freelance; cada proyecto de abajo está publicado y se puede usar.',
     'hero.indice': 'Cinco proyectos, un hilo cada uno',
     'hero.verProyectos': 'Ver los proyectos',
     'hero.cv': 'Descargar CV (PDF)',
@@ -70,6 +70,7 @@ export const ui = {
     'caso.stack': 'Tecnologías',
     'caso.problema': 'El problema',
     'caso.decisiones': 'Lo que decidí',
+    'caso.cifraLighthouse': 'Lighthouse del sitio publicado, en celular y escritorio',
     'caso.construccion': 'Cómo está hecho',
     'caso.construccionBajada': 'La base de datos y las reglas que la protegen, dibujadas a partir del código.',
     'caso.desliza': 'En el celular, deslizá cada diagrama hacia los costados.',
@@ -107,7 +108,7 @@ export const ui = {
     'hero.rol': 'Web developer in Ciudad del Este, Paraguay',
     'hero.titulo': 'Websites and web apps, from the interface to the database.',
     'hero.bajada':
-      'I study Computer Engineering and build with React, TypeScript and PostgreSQL. Every project below is live and you can use it.',
+      'I study Computer Engineering and build with React, TypeScript and PostgreSQL. I’m looking for remote work and freelance projects; every project below is live and you can use it.',
     'hero.indice': 'Five projects, one thread each',
     'hero.verProyectos': 'See the projects',
     'hero.cv': 'Download résumé (PDF)',
@@ -137,6 +138,7 @@ export const ui = {
     'caso.stack': 'Stack',
     'caso.problema': 'The problem',
     'caso.decisiones': 'What I decided',
+    'caso.cifraLighthouse': 'Lighthouse on the live site, mobile and desktop',
     'caso.construccion': 'How it’s built',
     'caso.construccionBajada': 'The database and the rules that protect it, drawn from the code.',
     'caso.desliza': 'On a phone, swipe each diagram sideways.',
