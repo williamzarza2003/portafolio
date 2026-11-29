@@ -2,6 +2,8 @@
 import { Picture } from 'astro:assets';
 import Base from '../../../layouts/Base.astro';
 import Nanduti from '../../../components/Nanduti.astro';
+import DiagramasTriplice from '../../../components/diagramas/DiagramasTriplice.astro';
+import DiagramasCambio from '../../../components/diagramas/DiagramasCambio.astro';
 import { proyectos, siguienteProyecto, type Proyecto, type Puntajes } from '../../../data/proyectos';
 import { captura } from '../../../lib/capturas';
 import { idiomas, ruta, t, type ClaveUi, type Idioma } from '../../../i18n/ui';
@@ -85,6 +87,18 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
             }
           </div>
         </section>
+
+        {
+          (p.slug === 'triplice' || p.slug === 'cambio-cde') && (
+            <section class="construccion" aria-labelledby="h-construccion">
+              <h2 id="h-construccion">{t(idioma, 'caso.construccion')}</h2>
+              <p class="construccion__bajada">
+                {t(idioma, 'caso.construccionBajada')} <span class="construccion__desliza">{t(idioma, 'caso.desliza')}</span>
+              </p>
+              {p.slug === 'triplice' ? <DiagramasTriplice idioma={idioma} /> : <DiagramasCambio idioma={idioma} />}
+            </section>
+          )
+        }
 
         <section aria-labelledby="h-dificil">
           <h2 id="h-dificil">{t(idioma, 'caso.dificil')}</h2>
@@ -319,6 +333,39 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
     background: var(--color);
   }
 
+  /* Los diagramas ocupan todo el ancho del caso; en el celular se deslizan. */
+  .cuerpo > .construccion > :global(.diagrama-figura) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0.5rem 0 0;
+  }
+
+  .construccion__bajada {
+    color: var(--humo);
+    max-width: 40rem;
+  }
+
+  .construccion__desliza {
+    display: none;
+  }
+
+  :global(.diagrama-marco) {
+    overflow-x: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--lino);
+  }
+
+  :global(.diagrama-figura figcaption) {
+    max-width: 48rem;
+    margin-top: 0.75rem;
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  :global(.diagrama-figura + .diagrama-figura) {
+    margin-top: 2.5rem;
+  }
+
   .prosa {
     display: grid;
     gap: 1rem;
@@ -484,7 +531,7 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
     }
 
     .cuerpo > section {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .cuerpo > section > :not(h2) {
@@ -501,6 +548,14 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
 
     .galeria__celular {
       width: min(100%, 15rem);
+    }
+
+    :global(.diagrama-marco) > :global(svg) {
+      min-width: 46rem;
+    }
+
+    .construccion__desliza {
+      display: inline;
     }
   }
 </style>

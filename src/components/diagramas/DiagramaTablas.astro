@@ -1,0 +1,237 @@
+---
+// Diagrama de tablas dibujado a mano (posiciones fijas, no un layout automático).
+// Las relaciones van de la columna FK (lado "muchos", con pata de gallo) a la tabla referida (raya).
+import Marca from './Marca.astro';
+import type { Paleta, Relacion, Tabla } from './tipos';
+
+interface Props {
+  id: string;
+  ancho: number;
+  alto: number;
+  titulo: string;
+  descripcion: string;
+  tablas: Tabla[];
+  relaciones: Relacion[];
+  paleta: Paleta;
+  /** Dibujos propios del proyecto debajo de las tablas (zonas, río, etc.). */
+  fondo?: string;
+  leyenda: { pk: string; fk: string; auto: string; vista: string };
+}
+
+const { id, ancho, alto, titulo, descripcion, tablas, relaciones, paleta, fondo = '', leyenda } = Astro.props;
+
+const ANCHO_TABLA = 196;
+const CABEZA = 30;
+const FILA = 21;
+const MARGEN = 7;
+
+const porId = new Map(tablas.map((t) => [t.id, t]));
+const yFila = (t: Tabla, i: number) => t.y + CABEZA + MARGEN + i * FILA + FILA / 2;
+const altoTabla = (t: Tabla) => CABEZA + MARGEN * 2 + t.filas.length * FILA;
+const anchoDe = (t: Tabla) => t.ancho ?? ANCHO_TABLA;
+
+function camino(r: Relacion, n: number) {
+  const a = porId.get(r.de)!;
+  const b = porId.get(r.a)!;
+  const ia = a.filas.findIndex((f) => f.n === r.columna);
+  if (ia < 0) throw new Error(`Falta la columna ${r.columna} en ${r.de}`);
+  const ya = yFila(a, ia);
+  const yb = r.filaDestino !== undefined ? yFila(b, r.filaDestino) : b.y + CABEZA / 2;
+  const wa = anchoDe(a);
+  const wb = anchoDe(b);
+  let xa: number, xb: number, salida: number, llegada: number, d: string;
+  if (b.x >= a.x + wa) {
+    xa = a.x + wa; xb = b.x; salida = 1; llegada = -1;
+    const medio = r.medio ?? (xa + xb) / 2 + ((n % 3) - 1) * 6;
+    d = `M${xa} ${ya}H${medio}V${yb}H${xb}`;
+  } else if (b.x + wb <= a.x) {
+    xa = a.x; xb = b.x + wb; salida = -1; llegada = 1;
+    const medio = r.medio ?? (xa + xb) / 2 + ((n % 3) - 1) * 6;
+    d = `M${xa} ${ya}H${medio}V${yb}H${xb}`;
+  } else if (r.lado === 'derecha') {
+    // Misma columna: rodea por la derecha.
+    xa = a.x + wa; xb = b.x + wb; salida = 1; llegada = 1;
+    const borde = Math.max(xa, xb) + (r.medio ?? 16);
+    d = `M${xa} ${ya}H${borde}V${yb}H${xb}`;
+  } else {
+    // Misma columna: rodea por la izquierda.
+    xa = a.x; xb = b.x; salida = -1; llegada = -1;
+    const borde = Math.min(a.x, b.x) - (r.medio ?? 16);
+    d = `M${xa} ${ya}H${borde}V${yb}H${xb}`;
+  }
+  // Pata de gallo en el lado FK (muchos) y raya en el lado referido (uno).
+  const pata = `M${xa + salida * 10} ${ya}L${xa} ${ya - 6}M${xa + salida * 10} ${ya}L${xa} ${ya + 6}`;
+  const raya = `M${xb + llegada * 7} ${yb - 6}V${yb + 6}`;
+  return { d, pata, raya };
+}
+
+const caminos = relaciones.map((r, n) => ({ r, ...camino(r, n) }));
+---
+
+<svg
+  class="diagrama"
+  viewBox={`0 0 ${ancho} ${alto}`}
+  role="img"
+  aria-labelledby={`${id}-t ${id}-d`}
+  style={`--d-fondo:${paleta.fondo};--d-panel:${paleta.panel};--d-linea:${paleta.linea};--d-texto:${paleta.texto};--d-tenue:${paleta.tenue};--d-acento:${paleta.acento}`}
+>
+  <title id={`${id}-t`}>{titulo}</title>
+  <desc id={`${id}-d`}>{descripcion}</desc>
+  <rect width={ancho} height={alto} rx="10" fill="var(--d-fondo)" />
+  <g set:html={fondo} />
+
+  <g class="relaciones">
+    {
+      caminos.map(({ r, d, pata, raya }) => (
+        <g class:list={['rel', { 'rel--vista': r.vista }]}>
+          <path d={d} />
+          {!r.vista && <path d={pata} />}
+          {!r.vista && <path d={raya} />}
+        </g>
+      ))
+    }
+  </g>
+
+  {
+    tablas.map((t) => {
+      const w = anchoDe(t);
+      const h = altoTabla(t);
+      return (
+        <g class:list={['tabla', { 'tabla--vista': t.vista, 'tabla--destacada': t.destacada }]} transform={`translate(${t.x} ${t.y})`}>
+          <rect class="tabla__caja" width={w} height={h} rx="5" />
+          <path class="tabla__cabeza" d={`M0 5Q0 0 5 0H${w - 5}Q${w} 0 ${w} 5V${CABEZA}H0Z`} />
+          <text class="tabla__nombre" x="12" y={CABEZA / 2 + 5}>{t.nombre}</text>
+          {t.nota && (
+            <text class="tabla__nota" x={w - 10} y={CABEZA / 2 + 4} text-anchor="end">
+              {t.nota}
+            </text>
+          )}
+          {t.filas.map((f, i) => (
+            <g transform={`translate(0 ${CABEZA + MARGEN + i * FILA})`}>
+              <Marca tipo={f.tipo} x={15} y={11} />
+              <text class:list={['fila__nombre', f.tipo && `fila__nombre--${f.tipo}`]} x="28" y="15">
+                {f.n}
+              </text>
+              {f.detalle && (
+                <text class="fila__detalle" x={w - 10} y="15" text-anchor="end">
+                  {f.detalle}
+                </text>
+              )}
+            </g>
+          ))}
+        </g>
+      );
+    })
+  }
+
+  <g class="leyenda" transform={`translate(24 ${alto - 22})`}>
+    <Marca tipo="pk" x={4} y={0} />
+    <text class="leyenda__texto" x="16" y="4.5">{leyenda.pk}</text>
+    <Marca tipo="fk" x={164} y={0} />
+    <text class="leyenda__texto" x="176" y="4.5">{leyenda.fk}</text>
+    <Marca tipo="auto" x={354} y={0} />
+    <text class="leyenda__texto" x="366" y="4.5">{leyenda.auto}</text>
+    {
+      tablas.some((t) => t.vista) && (
+        <g>
+          <rect x="614" y="-6.5" width="22" height="13" rx="3" class="leyenda__vista" />
+          <text class="leyenda__texto" x="644" y="4.5">{leyenda.vista}</text>
+        </g>
+      )
+    }
+  </g>
+</svg>
+
+<style>
+  .diagrama {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sans);
+  }
+
+  .rel {
+    fill: none;
+    stroke: var(--d-linea);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+  }
+
+  .rel--vista {
+    stroke-dasharray: 5 4;
+  }
+
+  .tabla__caja {
+    fill: var(--d-panel);
+    stroke: var(--d-linea);
+    stroke-width: 1;
+  }
+
+  .tabla__cabeza {
+    fill: color-mix(in srgb, var(--d-acento) 16%, var(--d-panel));
+  }
+
+  .tabla--destacada .tabla__caja {
+    stroke: var(--d-acento);
+    stroke-width: 2;
+  }
+
+  .tabla--destacada .tabla__cabeza {
+    fill: var(--d-acento);
+  }
+
+  .tabla--destacada .tabla__nombre {
+    fill: var(--d-fondo);
+  }
+
+  .tabla--vista .tabla__caja {
+    fill: transparent;
+    stroke-dasharray: 5 4;
+  }
+
+  .tabla--vista .tabla__cabeza {
+    fill: transparent;
+  }
+
+  .tabla__nombre {
+    fill: var(--d-texto);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .tabla__nota {
+    fill: var(--d-tenue);
+    font-size: 11.5px;
+  }
+
+  .tabla--destacada .tabla__nota {
+    fill: var(--d-fondo);
+  }
+
+  .fila__nombre {
+    fill: var(--d-texto);
+    font-size: 13.5px;
+  }
+
+  .fila__nombre--auto,
+  .fila__nombre--calc {
+    fill: var(--d-acento);
+  }
+
+  .fila__detalle {
+    fill: var(--d-tenue);
+    font-size: 11.5px;
+  }
+
+
+  .leyenda__texto {
+    fill: var(--d-tenue);
+    font-size: 12.5px;
+  }
+
+  .leyenda__vista {
+    fill: none;
+    stroke: var(--d-linea);
+    stroke-dasharray: 4 3;
+  }
+</style>

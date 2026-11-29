@@ -1,0 +1,240 @@
+---
+// Cambio CDE: la base (tablas de supabase/schema.sql y 02_saldos_caja.sql) y las reglas de dinero.
+import DiagramaTablas from './DiagramaTablas.astro';
+import DiagramaFlujo from './DiagramaFlujo.astro';
+import { anclas, type Nodo } from './flujo';
+import type { Paleta, Relacion, Tabla } from './tipos';
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const es = idioma === 'es';
+
+// La pizarra del local: negro, ámbar de los dígitos y gris de las fichas.
+const paleta: Paleta = {
+  fondo: '#121212',
+  panel: '#1c1c1c',
+  linea: '#5b5651',
+  texto: '#f3efe6',
+  tenue: '#b4ada3',
+  acento: '#f5b83d',
+};
+
+const tablas: Tabla[] = [
+  { id: 'monedas', nombre: 'monedas', x: 44, y: 24, filas: [{ n: 'codigo', tipo: 'pk', detalle: 'USD, BRL…' }, { n: 'nombre' }, { n: 'simbolo' }, { n: 'decimales' }] },
+  {
+    id: 'cotizaciones', nombre: 'cotizaciones', x: 44, y: 196,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'moneda', tipo: 'fk' }, { n: 'compra' }, { n: 'venta' }, { n: 'created_by', tipo: 'fk' }, { n: 'created_at' }],
+  },
+  {
+    id: 'actuales', nombre: 'cotizaciones_actuales', x: 44, y: 432, ancho: 236, vista: true,
+    filas: [{ n: 'moneda' }, { n: 'compra' }, { n: 'venta' }],
+  },
+  { id: 'perfiles', nombre: 'perfiles', x: 334, y: 24, filas: [{ n: 'id', tipo: 'pk' }, { n: 'nombre' }, { n: 'rol', detalle: 'admin | cajero' }] },
+  {
+    id: 'operaciones', nombre: 'operaciones', x: 334, y: 176, ancho: 232, destacada: true,
+    filas: [
+      { n: 'id', tipo: 'pk' },
+      { n: 'tipo', detalle: es ? 'compra | venta' : 'buy | sell' },
+      { n: 'moneda', tipo: 'fk' },
+      { n: 'monto_divisa' },
+      { n: 'cotizacion', tipo: 'auto', detalle: es ? 'la vigente' : 'current rate' },
+      { n: 'monto_pyg', tipo: 'auto', detalle: es ? 'redondeado' : 'rounded' },
+      { n: 'cliente_id', tipo: 'fk' },
+      { n: 'cajero_id', tipo: 'fk', detalle: 'auth.uid()' },
+      { n: 'sesion_id', tipo: 'fk' },
+      { n: 'anulada' },
+    ],
+  },
+  { id: 'clientes', nombre: 'clientes', x: 334, y: 478, filas: [{ n: 'id', tipo: 'pk' }, { n: 'nombre' }, { n: 'documento' }] },
+  {
+    id: 'sesiones', nombre: 'caja_sesiones', x: 650, y: 24,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'abierta_por', tipo: 'fk' }, { n: 'cerrada_por', tipo: 'fk' }, { n: 'estado', detalle: es ? 'abierta | cerrada' : 'open | closed' }],
+  },
+  {
+    id: 'movimientos', nombre: 'movimientos_caja', x: 650, y: 196, ancho: 214,
+    filas: [
+      { n: 'id', tipo: 'pk' },
+      { n: 'sesion_id', tipo: 'fk' },
+      { n: 'moneda', tipo: 'fk' },
+      { n: 'monto', detalle: '+ / −' },
+      { n: 'tipo', detalle: es ? 'operación, anulación…' : 'trade, void…' },
+      { n: 'operacion_id', tipo: 'fk' },
+    ],
+  },
+  {
+    id: 'conteos', nombre: 'caja_conteos', x: 650, y: 420, ancho: 214,
+    filas: [
+      { n: 'sesion_id', tipo: 'fk' },
+      { n: 'momento', detalle: es ? 'apertura | cierre' : 'open | close' },
+      { n: 'moneda', tipo: 'fk' },
+      { n: 'esperado' },
+      { n: 'contado' },
+      { n: 'diferencia', tipo: 'calc', detalle: es ? 'contado − esperado' : 'counted − expected' },
+    ],
+  },
+  { id: 'saldos', nombre: 'saldos_caja', x: 912, y: 238, ancho: 162, vista: true, filas: [{ n: 'sesion_id' }, { n: 'moneda' }, { n: 'saldo' }] },
+];
+
+const relaciones: Relacion[] = [
+  { de: 'cotizaciones', columna: 'moneda', a: 'monedas', filaDestino: 0 },
+  { de: 'cotizaciones', columna: 'created_at', a: 'actuales', vista: true, medio: 20 },
+  { de: 'operaciones', columna: 'moneda', a: 'monedas', filaDestino: 0, medio: 286 },
+  { de: 'operaciones', columna: 'cajero_id', a: 'perfiles', filaDestino: 0, medio: 14 },
+  { de: 'operaciones', columna: 'cliente_id', a: 'clientes', filaDestino: 0, medio: 24 },
+  { de: 'operaciones', columna: 'sesion_id', a: 'sesiones', filaDestino: 0, medio: 608 },
+  { de: 'movimientos', columna: 'operacion_id', a: 'operaciones', filaDestino: 0, medio: 592 },
+  { de: 'movimientos', columna: 'sesion_id', a: 'sesiones', filaDestino: 0, lado: 'derecha', medio: 14 },
+  { de: 'conteos', columna: 'sesion_id', a: 'sesiones', filaDestino: 0, lado: 'derecha', medio: 28 },
+  { de: 'movimientos', columna: 'monto', a: 'saldos', vista: true, medio: 896 },
+];
+
+// --- Reglas -------------------------------------------------------------------------------
+const n = (x: Omit<Nodo, 'tipo'> & { tipo?: Nodo['tipo'] }): Nodo => ({ tipo: 'persona', ...x });
+const nodos = {
+  cotiza: n({
+    id: 'cotiza', x: 200, y: 26, w: 270,
+    titulo: es ? 'Carga la cotización' : 'Loads the rate',
+    lineas: es ? ['INSERT en cotizaciones.', 'RLS: solo si es_admin().'] : ['INSERT into cotizaciones.', 'RLS: only when es_admin().'],
+  }),
+  anula: n({
+    id: 'anula', x: 742, y: 26, w: 330,
+    titulo: es ? 'Anula una operación' : 'Voids a trade',
+    lineas: es ? ['UPDATE anulada = true. Solo el admin.', 'Nada se borra: van movimientos inversos.'] : ['UPDATE anulada = true. Admin only.', 'Nothing is deleted: reverse entries.'],
+  }),
+  abre: n({
+    id: 'abre', x: 200, y: 182, w: 176,
+    titulo: es ? 'Abre la caja' : 'Opens the register',
+    lineas: es ? ['abrir_caja() con lo', 'contado por moneda.'] : ['abrir_caja() with the', 'cash counted.'],
+  }),
+  registra: n({
+    id: 'registra', x: 400, y: 182, w: 196,
+    titulo: es ? 'Registra la operación' : 'Records the trade',
+    lineas: es ? ['Solo manda tipo, moneda', 'y monto en divisa.'] : ['Sends only type, currency', 'and foreign amount.'],
+  }),
+  antes: n({
+    id: 'antes', x: 620, y: 182, w: 250, tipo: 'base',
+    titulo: 'antes_de_operacion',
+    lineas: es
+      ? ['¿La caja está abierta?', 'Toma la cotización vigente,', 'calcula monto_pyg y pone', 'cajero_id = auth.uid().']
+      : ['Is the register open?', 'Takes the current rate,', 'computes monto_pyg and sets', 'cajero_id = auth.uid().'],
+  }),
+  despues: n({
+    id: 'despues', x: 894, y: 182, w: 178, tipo: 'base',
+    titulo: 'despues_de_operacion',
+    lineas: es ? ['Dos movimientos:', '+ divisa, − guaraníes', '(o al revés).'] : ['Two entries:', '+ currency, − guaraníes', '(or the other way).'],
+  }),
+  cierra: n({
+    id: 'cierra', x: 400, y: 330, w: 290, tipo: 'base',
+    titulo: es ? 'cerrar_caja()' : 'cerrar_caja()',
+    lineas: es ? ['Esperado (de saldos_caja) contra lo', 'contado: la diferencia queda guardada.'] : ['Expected (from saldos_caja) against', 'counted cash: the difference is stored.'],
+  }),
+  saldos: n({
+    id: 'saldos', x: 760, y: 330, w: 220, tipo: 'base',
+    titulo: 'saldos_caja',
+    lineas: es ? ['Suma los movimientos', 'de la sesión por moneda.'] : ['Adds up the session’s', 'entries per currency.'],
+  }),
+  realtime: n({
+    id: 'realtime', x: 200, y: 466, w: 300, tipo: 'base',
+    titulo: 'Supabase Realtime',
+    lineas: es ? ['Cada INSERT en cotizaciones llega', 'al instante a la pantalla.'] : ['Every INSERT into cotizaciones', 'reaches the screen instantly.'],
+  }),
+  pizarra: n({
+    id: 'pizarra', x: 530, y: 466, w: 230,
+    titulo: es ? 'La pizarra gira' : 'The board flips',
+    lineas: es ? ['Solo los dígitos que', 'cambiaron.'] : ['Only the digits that', 'changed.'],
+  }),
+  respaldo: n({
+    id: 'respaldo', x: 790, y: 466, w: 282,
+    titulo: es ? 'Respaldo' : 'Fallback',
+    lineas: es ? ['Consulta cada 60 s hasta el primer', 'evento; vuelve a eso si el canal', 'falla 3 veces seguidas.'] : ['Polls every 60 s until the first', 'event; goes back to it if the', 'channel fails 3 times in a row.'],
+  }),
+} satisfies Record<string, Nodo>;
+
+const A = Object.fromEntries(Object.entries(nodos).map(([k, v]) => [k, anclas(v)])) as Record<keyof typeof nodos, ReturnType<typeof anclas>>;
+const p = (pt: readonly [number, number]) => `${pt[0]} ${pt[1]}`;
+const flechas = [
+  { d: `M${p(A.abre.der)}L${p(A.registra.izq)}` },
+  { d: `M${p(A.registra.der)}H${nodos.antes.x}`, acento: true },
+  { d: `M${nodos.antes.x + nodos.antes.w} ${A.despues.izq[1]}H${nodos.despues.x}`, acento: true },
+  { d: `M${p(A.despues.abajo(0.4))}V${nodos.saldos.y}`, acento: true },
+  { d: `M${p(A.saldos.izq)}L${p(A.cierra.der)}`, acento: true },
+  // La cotización que carga el admin es la que usa el disparador y la que ve la TV.
+  { d: `M${p(A.cotiza.der)}H${A.antes.arriba(0.3)[0]}V${nodos.antes.y}`, punteada: true },
+  // Rodea por la izquierda para no cruzar «Abre la caja».
+  { d: `M${p(A.cotiza.izq)}H176V${A.realtime.izq[1]}H${nodos.realtime.x}`, punteada: true },
+  { d: `M${p(A.anula.abajo(0.62))}V${nodos.despues.y}`, punteada: true },
+  { d: `M${p(A.realtime.der)}L${p(A.pizarra.izq)}`, acento: true },
+  { d: `M${p(A.respaldo.izq)}L${p(A.pizarra.der)}`, punteada: true },
+];
+
+const carriles = [
+  { y: 0, nombre: 'Admin' },
+  { y: 160, nombre: es ? 'Cajero' : 'Cashier', detalle: es ? 'y la base' : 'and the database' },
+  { y: 444, nombre: es ? 'Pantalla TV' : 'TV screen', detalle: es ? 'sin cuenta' : 'no account' },
+];
+
+const textos = es
+  ? {
+      tablasTitulo: 'Base de datos de Cambio CDE',
+      tablasDesc:
+        'Operaciones está en el centro: guarda tipo, moneda y monto en divisa; la cotización y el monto en guaraníes los completa un disparador. Cada operación pertenece a una sesión de caja y genera movimientos de caja, que la vista saldos_caja suma. Los conteos de apertura y cierre guardan lo esperado, lo contado y la diferencia. Las cotizaciones son un historial por moneda y la vista cotizaciones_actuales toma la última.',
+      tablasPie: 'Las columnas con rombo no las escribe el navegador: las completa la base. Por eso un cliente modificado no puede inventar un monto.',
+      reglasTitulo: 'Reglas de dinero de Cambio CDE',
+      reglasDesc:
+        'El admin carga cotizaciones (solo él, por RLS) y es el único que anula; una anulación agrega movimientos inversos. El cajero abre la caja con lo contado y registra la operación mandando solo tipo, moneda y monto; antes de guardar, un disparador comprueba que la caja esté abierta, toma la cotización vigente y calcula el monto en guaraníes; después, otro disparador registra dos movimientos. Al cerrar, cerrar_caja compara lo esperado con lo contado. La pantalla de la TV recibe cada cotización nueva por Supabase Realtime y, si el canal falla, consulta cada 60 segundos.',
+      reglasPie: 'Lo de borde ámbar lo hace PostgreSQL solo, con disparadores, funciones y RLS; lo de borde gris lo hace una persona.',
+      leyendaTablas: { pk: 'clave primaria', fk: 'referencia a otra tabla', auto: 'la completa la base', vista: 'vista' },
+      leyendaFlujo: { persona: 'lo hace una persona', base: 'lo hace la base sola' },
+    }
+  : {
+      tablasTitulo: 'Cambio CDE database',
+      tablasDesc:
+        'Trades sit in the middle: they store type, currency and foreign amount; the rate and the amount in guaraníes are filled in by a trigger. Each trade belongs to a register session and creates register entries, which the saldos_caja view adds up. Opening and closing counts store the expected cash, the counted cash and the difference. Rates are a history per currency and the cotizaciones_actuales view takes the latest one.',
+      tablasPie: 'Columns with a diamond are never written by the browser: the database fills them in. A tampered client cannot invent an amount.',
+      reglasTitulo: 'Cambio CDE money rules',
+      reglasDesc:
+        'The admin loads rates (only them, enforced by RLS) and is the only one who can void; a void adds reverse entries. The cashier opens the register with the counted cash and records a trade by sending only type, currency and amount; before saving, a trigger checks the register is open, takes the current rate and computes the amount in guaraníes; after saving, another trigger records two entries. On closing, cerrar_caja compares expected and counted cash. The TV screen receives every new rate through Supabase Realtime and polls every 60 seconds if the channel fails.',
+      reglasPie: 'Amber-bordered steps are done by PostgreSQL on its own, with triggers, functions and RLS; grey ones are done by a person.',
+      leyendaTablas: { pk: 'primary key', fk: 'reference to another table', auto: 'filled in by the database', vista: 'view' },
+      leyendaFlujo: { persona: 'done by a person', base: 'done by the database' },
+    };
+---
+
+<figure class="diagrama-figura">
+  <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.tablasTitulo}>
+    <DiagramaTablas
+      id="cambio-tablas"
+      ancho={1100}
+      alto={640}
+      titulo={textos.tablasTitulo}
+      descripcion={textos.tablasDesc}
+      tablas={tablas}
+      relaciones={relaciones}
+      paleta={paleta}
+      leyenda={textos.leyendaTablas}
+    />
+  </div>
+  <figcaption>{textos.tablasPie}</figcaption>
+</figure>
+
+<figure class="diagrama-figura">
+  <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.reglasTitulo}>
+    <DiagramaFlujo
+      id="cambio-reglas"
+      ancho={1100}
+      alto={610}
+      titulo={textos.reglasTitulo}
+      descripcion={textos.reglasDesc}
+      carriles={carriles}
+      nodos={Object.values(nodos)}
+      flechas={flechas}
+      paleta={paleta}
+      leyenda={textos.leyendaFlujo}
+    />
+  </div>
+  <figcaption>{textos.reglasPie}</figcaption>
+</figure>

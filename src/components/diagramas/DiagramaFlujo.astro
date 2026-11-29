@@ -1,0 +1,174 @@
+---
+// Diagrama de flujo por carriles (quién hace qué y qué hace la base sola), con posiciones fijas.
+import type { Paleta } from './tipos';
+import { altoNodo, type Carril, type Flecha, type Nodo } from './flujo';
+
+interface Props {
+  id: string;
+  ancho: number;
+  alto: number;
+  titulo: string;
+  descripcion: string;
+  carriles: Carril[];
+  nodos: Nodo[];
+  flechas: Flecha[];
+  paleta: Paleta;
+  leyenda: { persona: string; base: string };
+}
+
+const { id, ancho, alto, titulo, descripcion, carriles, nodos, flechas, paleta, leyenda } = Astro.props;
+---
+
+<svg
+  class="flujo"
+  viewBox={`0 0 ${ancho} ${alto}`}
+  role="img"
+  aria-labelledby={`${id}-t ${id}-d`}
+  style={`--d-fondo:${paleta.fondo};--d-panel:${paleta.panel};--d-linea:${paleta.linea};--d-texto:${paleta.texto};--d-tenue:${paleta.tenue};--d-acento:${paleta.acento}`}
+>
+  <title id={`${id}-t`}>{titulo}</title>
+  <desc id={`${id}-d`}>{descripcion}</desc>
+  <defs>
+    <marker id={`${id}-punta`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="var(--d-linea)" />
+    </marker>
+    <marker id={`${id}-punta-acento`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="var(--d-acento)" />
+    </marker>
+  </defs>
+  <rect width={ancho} height={alto} rx="10" fill="var(--d-fondo)" />
+
+  {
+    carriles.map((c, i) => (
+      <g class="carril">
+        {i > 0 && <path class="carril__borde" d={`M20 ${c.y}H${ancho - 20}`} />}
+        <text class="carril__nombre" x="24" y={c.y + 26}>
+          {c.nombre}
+        </text>
+        {c.detalle && (
+          <text class="carril__detalle" x="24" y={c.y + 44}>
+            {c.detalle}
+          </text>
+        )}
+      </g>
+    ))
+  }
+
+  {
+    flechas.map((f) => (
+      <path
+        class:list={['flecha', { 'flecha--punteada': f.punteada, 'flecha--acento': f.acento }]}
+        d={f.d}
+        marker-end={`url(#${id}-${f.acento ? 'punta-acento' : 'punta'})`}
+      />
+    ))
+  }
+
+  {
+    nodos.map((n) => {
+      const h = altoNodo(n);
+      return (
+        <g class:list={['nodo', `nodo--${n.tipo}`]} transform={`translate(${n.x} ${n.y})`}>
+          <rect width={n.w} height={h} rx={n.tipo === 'base' ? 4 : 12} />
+          <text class="nodo__titulo" x="14" y="24">
+            {n.titulo}
+          </text>
+          {n.lineas.map((l, i) => (
+            <text class="nodo__linea" x="14" y={44 + i * 17}>
+              {l}
+            </text>
+          ))}
+        </g>
+      );
+    })
+  }
+
+  <g transform={`translate(24 ${alto - 22})`}>
+    <rect class="leyenda__persona" x="0" y="-9" width="22" height="14" rx="6" />
+    <text class="leyenda__texto" x="30" y="2">{leyenda.persona}</text>
+    <rect class="leyenda__base" x="240" y="-9" width="22" height="14" rx="2" />
+    <text class="leyenda__texto" x="270" y="2">{leyenda.base}</text>
+  </g>
+</svg>
+
+<style>
+  .flujo {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sans);
+  }
+
+  .carril__borde {
+    stroke: var(--d-linea);
+    stroke-dasharray: 2 6;
+  }
+
+  .carril__nombre {
+    fill: var(--d-acento);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .carril__detalle {
+    fill: var(--d-tenue);
+    font-size: 12px;
+  }
+
+  .flecha {
+    fill: none;
+    stroke: var(--d-linea);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+
+  .flecha--acento {
+    stroke: var(--d-acento);
+  }
+
+  .flecha--punteada {
+    stroke-dasharray: 5 4;
+  }
+
+  .nodo rect {
+    fill: var(--d-panel);
+    stroke: var(--d-linea);
+    stroke-width: 1.2;
+  }
+
+  .nodo--base rect {
+    stroke: var(--d-acento);
+    stroke-width: 1.6;
+  }
+
+  .nodo__titulo {
+    fill: var(--d-texto);
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  .nodo--base .nodo__titulo {
+    fill: var(--d-acento);
+  }
+
+  .nodo__linea {
+    fill: var(--d-tenue);
+    font-size: 12.5px;
+  }
+
+  .leyenda__persona {
+    fill: var(--d-panel);
+    stroke: var(--d-linea);
+  }
+
+  .leyenda__base {
+    fill: var(--d-panel);
+    stroke: var(--d-acento);
+    stroke-width: 1.6;
+  }
+
+  .leyenda__texto {
+    fill: var(--d-tenue);
+    font-size: 12.5px;
+  }
+</style>
