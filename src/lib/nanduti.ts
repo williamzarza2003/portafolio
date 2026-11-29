@@ -11,9 +11,11 @@ export interface Anillo {
 }
 
 const redondear = (n: number) => Math.round(n * 100) / 100;
+/** Un decimal alcanza para el dibujo y achica el SVG en ~1,5 KB. */
+const redondearPunto = (n: number) => Math.round(n * 10) / 10;
 
 function punto(cx: number, cy: number, r: number, angulo: number): [number, number] {
-  return [redondear(cx + r * Math.cos(angulo)), redondear(cy + r * Math.sin(angulo))];
+  return [redondearPunto(cx + r * Math.cos(angulo)), redondearPunto(cy + r * Math.sin(angulo))];
 }
 
 /**

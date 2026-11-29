@@ -38,7 +38,8 @@ const imagenOg = new URL(og, sitio).href;
     {alternativas.map((a) => <link rel="alternate" hreflang={htmlLang[a.idioma]} href={a.href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/', sitio).href} />
     <link rel="preload" href={loraUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={firaUrl} as="font" type="font/woff2" crossorigin />
+    {/* En los casos el LCP es la captura: ahí no se compite con una segunda fuente. */}
+    {!paleta && <link rel="preload" href={firaUrl} as="font" type="font/woff2" crossorigin />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content={tema} />
