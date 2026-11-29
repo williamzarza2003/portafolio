@@ -96,6 +96,8 @@ const caso = ruta(idioma, `proyectos/${p.slug}`);
   }
 
   h3 {
+    /* La línea de tiempo del anillo es el título, no la fila: la fila puede ser más alta que la pantalla. */
+    view-timeline-name: --fila;
     font-size: var(--t-3);
     display: flex;
     align-items: center;

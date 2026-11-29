@@ -85,3 +85,16 @@ test('el sitemap incluye los dos idiomas', async ({ request }) => {
   expect(xml).toContain('https://williamzarza.vercel.app/es/proyectos/triplice/');
   expect(xml).toContain('hreflang="en"');
 });
+
+test('los anillos se tejen al hacer scroll (y quedan tejidos al llegar)', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'scroll-timeline');
+  await page.goto('/es/');
+  const offset = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset));
+  const mini = '#proyecto-kuarahy .mini path';
+  expect(await offset(mini)).toBeGreaterThan(0.9);
+  await page.locator('#proyecto-kuarahy h3').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => offset(mini)).toBeLessThan(0.05);
+  // El ñandutí grande nunca queda a medio tejer cuando está a la vista.
+  await page.locator('.hero__tejido').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => offset('.hero .anillo[data-hilo="triplice"] path')).toBeLessThan(0.05);
+});

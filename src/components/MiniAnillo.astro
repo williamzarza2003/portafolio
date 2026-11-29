@@ -1,5 +1,6 @@
 ---
-// El anillo de un proyecto, solo, para su fila. Se teje cuando la fila entra en pantalla.
+// El anillo de un proyecto, solo, para su fila. Se teje cuando la fila entra en pantalla:
+// el título de la fila define view-timeline-name: --fila (view() no sirve dentro de un SVG).
 import { capasAnillo } from '../lib/nanduti';
 
 interface Props {
@@ -51,14 +52,17 @@ const capas = capasAnillo(C, C, anillo);
       .mini > :not(.mini__centro) {
         stroke-dasharray: 1;
         animation: tejer-mini linear both;
-        animation-timeline: view();
-        animation-range: entry 20% cover 45%;
+        /* Por variable: así el minificador no la mete en el shorthand animation, que no la admite. */
+        --linea: --fila;
+        animation-timeline: var(--linea);
+        animation-range: entry 60% cover 46%;
       }
 
       .mini__centro {
         animation: encender-mini linear both;
-        animation-timeline: view();
-        animation-range: cover 35% cover 45%;
+        --linea: --fila;
+        animation-timeline: var(--linea);
+        animation-range: cover 38% cover 46%;
       }
     }
   }

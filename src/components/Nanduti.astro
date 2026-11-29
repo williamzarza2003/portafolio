@@ -112,7 +112,8 @@ const exterior = anillos[0].radio + anillos[0].alto;
     }
   }
 
-  /* En el celular el ñandutí queda abajo del pliegue: se teje mientras entra en pantalla. */
+  /* En el celular el ñandutí queda abajo del pliegue: se teje mientras entra en pantalla.
+     El contenedor del ñandutí define view-timeline-name: --tejido. */
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) and (max-width: 60rem) {
       .nanduti--tejer .anillo path,
@@ -120,12 +121,15 @@ const exterior = anillos[0].radio + anillos[0].alto;
       .nanduti--tejer .nanduti__rayos {
         animation: tejer linear both;
         animation-delay: 0s;
-        animation-timeline: view();
-        animation-range: entry calc(10% + var(--i, 0) * 12%) cover calc(32% + var(--i, 0) * 8%);
+        /* view() no sirve en un path de SVG (no tiene caja): la línea de tiempo la da el contenedor. */
+        /* Por variable: así el minificador no la mete en el shorthand animation, que no la admite. */
+        --linea: --tejido;
+        animation-timeline: var(--linea);
+        animation-range: entry calc(10% + var(--i, 0) * 10%) cover calc(18% + var(--i, 0) * 6%);
       }
 
       .nanduti--tejer .nanduti__rayos {
-        animation-range: entry 0% cover 30%;
+        animation-range: entry 0% cover 20%;
       }
     }
   }
