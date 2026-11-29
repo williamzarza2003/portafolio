@@ -67,6 +67,7 @@ const inicio = ruta(idioma);
     font-weight: 600;
     font-size: var(--t-1);
     min-height: 2.75rem;
+    white-space: nowrap;
   }
 
   ul {
@@ -92,11 +93,15 @@ const inicio = ruta(idioma);
     color: var(--hilo);
   }
 
-  .cabecera__idioma {
+  /* Píldora con aire a los costados y 40 px de alto. */
+  nav .cabecera__idioma {
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 1.05rem;
     color: var(--hilo);
     border: 1px solid var(--lino);
     border-radius: 999px;
-    padding-inline: 0.85rem;
+    line-height: 1.2;
   }
 
   .cabecera__idioma:hover {
@@ -125,6 +130,17 @@ const inicio = ruta(idioma);
 
     .corto {
       display: inline;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    nav .cabecera__idioma {
+      min-width: 2.75rem;
+      padding-inline: 0.6rem;
+    }
+
+    ul {
+      gap: 0.6rem;
     }
   }
 </style>
