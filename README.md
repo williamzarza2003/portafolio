@@ -20,7 +20,13 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 
 - **Una idea visual:** un ñandutí, el encaje de Itauguá, dibujado por código. Cada proyecto es un anillo con el color de su propia marca. Al pasar el mouse o el foco del teclado por un proyecto del índice, su anillo se enciende y los demás se apagan. Los hilos se tejen una sola vez al cargar; con «reducir movimiento» aparece ya tejido.
 - **Tonos oscuros, Lora y Fira Sans:** la misma familia visual que mi portada de LinkedIn, sin copiarla.
-- **Cada caso con su personalidad dentro de un marco común:** la cabecera toma la paleta del proyecto (el negro y ámbar de la pizarra de Cambio CDE, el naranja de Kuarahy, la tierra colorada de Nativa…) y el ñandutí chico muestra encendido solo su anillo.
+- **Cada caso con su personalidad dentro de un marco común:** la cabecera toma la paleta del proyecto (el negro y ámbar de la pizarra de Cambio CDE, el naranja de Kuarahy, la tierra colorada de Nativa…) y el ñandutí chico muestra encendido solo su anillo. Debajo de la captura, dos cifras propias del proyecto y el rango de Lighthouse de su sitio publicado.
+- **En el celular** la lista de proyectos va antes que el ñandutí, y los anillos se tejen a medida que entran en pantalla (`animation-timeline`, solo CSS). Cada fila de proyecto teje su propio anillo al llegar a ella.
+- **Diagramas propios** en Tríplice y Cambio CDE: las tablas principales y las reglas que las protegen (la matriz de permisos según las políticas RLS de Tríplice, y el recorrido de la plata en Cambio CDE), en SVG hecho a mano con la paleta de cada proyecto.
+
+| Permisos de Tríplice | Reglas de dinero de Cambio CDE |
+| --- | --- |
+| ![Matriz de quién puede hacer qué en Tríplice, por rol](docs/capturas/diagrama-permisos-triplice.webp) | ![Recorrido de una operación en Cambio CDE: admin, cajero con los disparadores y la pantalla con Realtime](docs/capturas/diagrama-reglas-cambio.webp) |
 
 ## Decisiones técnicas
 
@@ -33,8 +39,8 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 
 ## Calidad
 
-- **Vitest (46 pruebas):** textos completos en los dos idiomas, rutas, datos de cada proyecto, contraste y geometría del ñandutí.
-- **Playwright (62 pruebas, escritorio y celular):** las 12 páginas cargan, tienen un solo `h1`, no desbordan a lo ancho y pasan **axe** con WCAG 2.1 AA; selector de idioma, índice, anillo encendido, foco, CV, 404 y sitemap.
+- **Vitest (51 pruebas):** textos completos en los dos idiomas, rutas, datos y cifras de cada proyecto, contraste y geometría del ñandutí.
+- **Playwright (64 pruebas, escritorio y celular):** las 12 páginas cargan, tienen un solo `h1`, no desbordan a lo ancho y pasan **axe** con WCAG 2.1 AA (diagramas incluidos); selector de idioma, índice, anillo encendido, tejido con scroll, foco, CV, 404 y sitemap.
 - **Lighthouse:** ver la tabla de abajo.
 
 **Lighthouse 12, build de producción en local** (29/11/2026). Orden: Rendimiento / Accesibilidad / Buenas prácticas / SEO.
@@ -45,8 +51,10 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 | Inicio (`/en/`) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Caso: Tríplice | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | Caso: Cambio CDE (`/en/`) | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Caso: Nativa Café | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| Caso: Kuarahy | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
-En el celular: LCP de 1,4 a 1,5 s, CLS 0 y TBT 0 ms.
+En el celular: LCP de 1,5 a 1,7 s, CLS 0 y TBT de 0 a 50 ms.
 
 ## Cómo correrlo
 
@@ -93,7 +101,9 @@ My personal portfolio: who I am, five live projects with their case studies and 
 
 - **One visual idea:** a ñandutí, the lace from Itauguá, Paraguay, drawn with code. Each project is a ring in its own brand color. Hovering or focusing a project in the index lights up its ring and dims the rest. The threads weave once on load; with reduced motion it appears already woven.
 - **Dark tones, Lora and Fira Sans:** the same visual family as my LinkedIn cover, without copying it.
-- **Each case study has its own personality inside a shared frame:** the header takes the project’s palette and the small ñandutí lights up only its ring.
+- **Each case study has its own personality inside a shared frame:** the header takes the project’s palette and the small ñandutí lights up only its ring. Below the screenshot: two key figures and the Lighthouse range of the live site.
+- **On phones** the project list comes before the ñandutí, and the rings weave as they scroll into view (`animation-timeline`, CSS only).
+- **Hand-drawn diagrams** for Tríplice and Cambio CDE: the main tables and the rules that protect them (a permission matrix from Tríplice’s RLS policies, and the money flow in Cambio CDE).
 
 ### Technical decisions
 
@@ -106,7 +116,7 @@ My personal portfolio: who I am, five live projects with their case studies and 
 
 ### Quality
 
-- **Vitest (46 tests)** and **Playwright (62 tests on desktop and mobile)**, including **axe** WCAG 2.1 AA checks on all 12 pages. Lighthouse (local production build): 100 in all four categories on mobile and desktop, CLS 0, TBT 0 ms.
+- **Vitest (51 tests)** and **Playwright (64 tests on desktop and mobile)**, including **axe** WCAG 2.1 AA checks on all 12 pages. Lighthouse (local production build): 100 in all four categories on mobile and desktop, CLS 0.
 
 ### Run it
 
