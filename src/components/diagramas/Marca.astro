@@ -1,0 +1,17 @@
+---
+// Marca de cada columna: punto (clave), aro (referencia), rombo (la completa la base).
+import type { Fila } from './tipos';
+
+interface Props {
+  tipo: Fila['tipo'];
+  x: number;
+  y: number;
+}
+
+const { tipo, x, y } = Astro.props;
+---
+
+{tipo === 'pk' && <circle cx={x} cy={y} r="3.6" fill="var(--d-acento)" />}
+{tipo === 'fk' && <circle cx={x} cy={y} r="3.4" fill="none" stroke="var(--d-texto)" stroke-width="1.4" />}
+{(tipo === 'auto' || tipo === 'calc') && <path d={`M${x} ${y - 4.6}L${x + 4.6} ${y}L${x} ${y + 4.6}L${x - 4.6} ${y}Z`} fill="var(--d-acento)" />}
+{!tipo && <circle cx={x} cy={y} r="1.4" fill="var(--d-tenue)" />}

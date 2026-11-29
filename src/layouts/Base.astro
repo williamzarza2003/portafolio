@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import loraUrl from '@fontsource/lora/files/lora-latin-600-normal.woff2?url';
+import firaUrl from '@fontsource/fira-sans/files/fira-sans-latin-400-normal.woff2?url';
+import Cabecera from '../components/Cabecera.astro';
+import Pie from '../components/Pie.astro';
+import { htmlLang, idiomas, t, traducirRuta, type Idioma } from '../i18n/ui';
+
+interface Props {
+  idioma: Idioma;
+  titulo: string;
+  descripcion: string;
+  /** Color de la barra del navegador en el celular. */
+  tema?: string;
+  /** Imagen para compartir, relativa a public/. */
+  og?: string;
+  indexar?: boolean;
+  /** Colores del proyecto para la barra de arriba (casos de estudio). */
+  paleta?: { fondo: string; tinta: string };
+}
+
+const { idioma, titulo, descripcion, tema = '#18131d', og = `/og-${idioma}.png`, indexar = true, paleta } = Astro.props;
+const sitio = Astro.site!;
+const canonica = new URL(Astro.url.pathname, sitio).href;
+const alternativas = idiomas.map((i) => ({ idioma: i, href: new URL(traducirRuta(Astro.url.pathname, i), sitio).href }));
+const imagenOg = new URL(og, sitio).href;
+---
+
+<!doctype html>
+<html lang={htmlLang[idioma]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    {!indexar && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonica} />
+    {alternativas.map((a) => <link rel="alternate" hreflang={htmlLang[a.idioma]} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL('/', sitio).href} />
+    <link rel="preload" href={loraUrl} as="font" type="font/woff2" crossorigin />
+    {/* En los casos el LCP es la captura: ahí no se compite con una segunda fuente. */}
+    {!paleta && <link rel="preload" href={firaUrl} as="font" type="font/woff2" crossorigin />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content={tema} />
+    <meta name="author" content="William Zarza" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="William Zarza" />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={imagenOg} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={idioma === 'es' ? 'es_PY' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">{t(idioma, 'nav.saltar')}</a>
+    <Cabecera idioma={idioma} paleta={paleta} />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <Pie idioma={idioma} />
+  </body>
+</html>

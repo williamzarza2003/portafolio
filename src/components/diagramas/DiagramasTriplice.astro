@@ -1,0 +1,313 @@
+---
+// Tríplice: las tablas principales (supabase/migrations) y quién puede hacer qué según las políticas RLS.
+import DiagramaTablas from './DiagramaTablas.astro';
+import DiagramaPermisos from './DiagramaPermisos.astro';
+import type { FilaPermisos, Paleta, Relacion, Tabla } from './tipos';
+import type { Idioma } from '../../i18n/ui';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const { idioma } = Astro.props;
+const es = idioma === 'es';
+
+// El verde de la marca, el amarillo ipê de las ofertas y el agua del río.
+const paleta: Paleta = {
+  fondo: '#0f3d35',
+  panel: '#15493f',
+  linea: '#5e9488',
+  texto: '#eef6f2',
+  tenue: '#b5d3ca',
+  acento: '#f6c744',
+};
+
+const tablas: Tabla[] = [
+  { id: 'categorias', nombre: 'categorias', x: 40, y: 68, filas: [{ n: 'id', tipo: 'pk' }, { n: 'padre_id', tipo: 'fk' }, { n: 'nombre' }] },
+  {
+    id: 'productos', nombre: 'productos', x: 40, y: 214,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'categoria_id', tipo: 'fk' }, { n: 'marca' }, { n: 'titulo' }, { n: 'atributos', detalle: 'jsonb' }],
+  },
+  {
+    id: 'variantes', nombre: 'variantes', x: 300, y: 214,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'producto_id', tipo: 'fk' }, { n: 'sku' }, { n: 'opciones', detalle: es ? 'color, memoria…' : 'color, storage…' }],
+  },
+  {
+    id: 'ofertas', nombre: 'ofertas', x: 300, y: 392, destacada: true,
+    filas: [
+      { n: 'id', tipo: 'pk' },
+      { n: 'variante_id', tipo: 'fk' },
+      { n: 'tienda_id', tipo: 'fk' },
+      { n: 'precio_usd_cent', detalle: es ? 'entero' : 'integer' },
+      { n: 'stock' },
+    ],
+  },
+  {
+    id: 'tiendas', nombre: 'tiendas', x: 40, y: 590,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'duenio_id', tipo: 'fk' }, { n: 'nombre' }, { n: 'pais', detalle: 'PY, BR, AR' }, { n: 'estado', detalle: es ? 'aprobada…' : 'approved…' }],
+  },
+  {
+    id: 'pedidos', nombre: 'pedidos', x: 620, y: 68,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'numero', detalle: 'TR-XXXXXX' }, { n: 'comprador_id', tipo: 'fk' }, { n: 'region' }, { n: 'moneda', detalle: 'PYG, BRL, ARS, USD' }],
+  },
+  {
+    id: 'items', nombre: 'pedido_items', x: 620, y: 262, ancho: 214, destacada: true,
+    filas: [
+      { n: 'id', tipo: 'pk' },
+      { n: 'pedido_id', tipo: 'fk' },
+      { n: 'oferta_id', tipo: 'fk' },
+      { n: 'tienda_id', tipo: 'fk' },
+      { n: 'precio_unitario', tipo: 'auto', detalle: es ? 'congelado' : 'frozen' },
+      { n: 'tasa_impuesto', tipo: 'auto', detalle: es ? 'congelada' : 'frozen' },
+    ],
+  },
+  {
+    id: 'resenas', nombre: 'resenas', x: 880, y: 68,
+    filas: [
+      { n: 'id', tipo: 'pk' },
+      { n: 'producto_id', tipo: 'fk', detalle: 'productos' },
+      { n: 'autor_id', tipo: 'fk' },
+      { n: 'compra_verificada', tipo: 'auto' },
+      { n: 'estrellas' },
+    ],
+  },
+  {
+    id: 'devoluciones', nombre: 'devoluciones', x: 880, y: 262,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'item_id', tipo: 'fk' }, { n: 'motivo' }, { n: 'estado' }],
+  },
+  {
+    id: 'perfiles', nombre: 'perfiles', x: 620, y: 478, ancho: 236,
+    filas: [{ n: 'id', tipo: 'pk', detalle: 'auth.users' }, { n: 'rol', detalle: es ? 'comprador, vendedor, admin' : 'buyer, seller, admin' }, { n: 'region' }, { n: 'moneda' }],
+  },
+  { id: 'cotizaciones', nombre: 'cotizaciones', x: 900, y: 478, ancho: 176, filas: [{ n: 'moneda', tipo: 'pk' }, { n: 'por_usd' }, { n: 'vigente_desde' }] },
+  {
+    id: 'reglas', nombre: 'reglas_impuesto', x: 900, y: 620, ancho: 176,
+    filas: [{ n: 'id', tipo: 'pk' }, { n: 'pais' }, { n: 'categoria_id', tipo: 'fk' }, { n: 'tasa' }],
+  },
+];
+
+const relaciones: Relacion[] = [
+  { de: 'productos', columna: 'categoria_id', a: 'categorias', filaDestino: 0 },
+  { de: 'variantes', columna: 'producto_id', a: 'productos', filaDestino: 0, medio: 268 },
+  { de: 'ofertas', columna: 'variante_id', a: 'variantes', filaDestino: 0 },
+  { de: 'ofertas', columna: 'tienda_id', a: 'tiendas', filaDestino: 0, medio: 268 },
+  { de: 'items', columna: 'pedido_id', a: 'pedidos', filaDestino: 0 },
+  { de: 'items', columna: 'oferta_id', a: 'ofertas', filaDestino: 0, medio: 552 },
+  { de: 'pedidos', columna: 'comprador_id', a: 'perfiles', filaDestino: 0, medio: 32 },
+  { de: 'devoluciones', columna: 'item_id', a: 'items', filaDestino: 0, medio: 857 },
+  { de: 'tiendas', columna: 'duenio_id', a: 'perfiles', filaDestino: 0, medio: 568 },
+];
+
+// El río que divide la tienda: de un lado lo que publican los vendedores, del otro lo que compra la gente.
+const zona = (x: number, y: number, texto: string) =>
+  `<text x="${x}" y="${y}" fill="${paleta.tenue}" font-size="13" font-family="var(--sans)">${texto}</text>`;
+const fondo = [
+  `<path d="M560 18C540 120 584 200 560 300S536 470 562 560S580 700 556 762" fill="none" stroke="#3cc2a0" stroke-opacity=".22" stroke-width="16" stroke-linecap="round"/>`,
+  zona(40, 44, es ? 'Lo que publican las tiendas' : 'What the stores publish'),
+  zona(620, 44, es ? 'Lo que pasa al comprar' : 'What happens when you buy'),
+  zona(900, 462, es ? 'Reglas de la plataforma' : 'Platform rules'),
+].join('');
+
+// --- Permisos (políticas RLS reales de las migraciones) ---------------------------------------
+const roles = es
+  ? [
+      { nombre: 'Visitante', detalle: 'sin cuenta (anon)' },
+      { nombre: 'Comprador', detalle: 'con cuenta' },
+      { nombre: 'Vendedor', detalle: 'dueño de una tienda' },
+      { nombre: 'Admin' },
+      { nombre: 'Servidor', detalle: 'rol de servicio' },
+    ]
+  : [
+      { nombre: 'Visitor', detalle: 'no account (anon)' },
+      { nombre: 'Buyer', detalle: 'signed in' },
+      { nombre: 'Seller', detalle: 'store owner' },
+      { nombre: 'Admin' },
+      { nombre: 'Server', detalle: 'service role' },
+    ];
+
+const filas: FilaPermisos[] = es
+  ? [
+      {
+        recurso: 'Catálogo',
+        detalle: 'productos, ofertas activas, tiendas',
+        celdas: [{ acceso: 'lee' }, { acceso: 'lee' }, { acceso: 'lee', texto: ['y todo lo suyo'] }, { acceso: 'lee', texto: ['también lo inactivo'] }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Publicar productos y ofertas',
+        celdas: [{ acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'propio', texto: ['solo en su tienda'] }, { acceso: 'nada' }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Carrito, listas y alertas',
+        detalle: 'también direcciones y vistos',
+        celdas: [{ acceso: 'nada', texto: ['carrito en cookie'] }, { acceso: 'propio', texto: ['solo lo suyo'] }, { acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Pedidos',
+        detalle: 'crear y confirmar el pago',
+        celdas: [
+          { acceso: 'nada' },
+          { acceso: 'lee', texto: ['los suyos'] },
+          { acceso: 'propio', texto: ['avanza su parte'] },
+          { acceso: 'nada', texto: ['no los ve'] },
+          { acceso: 'escribe', texto: ['registrar_pedido,', 'confirmar_pago'] },
+        ],
+      },
+      {
+        recurso: 'Opiniones y preguntas',
+        celdas: [
+          { acceso: 'lee' },
+          { acceso: 'propio', texto: ['opina lo que compró'] },
+          { acceso: 'propio', texto: ['responde'] },
+          { acceso: 'escribe', texto: ['modera'] },
+          { acceso: 'nada' },
+        ],
+      },
+      {
+        recurso: 'Tiendas',
+        celdas: [
+          { acceso: 'lee', texto: ['las aprobadas'] },
+          { acceso: 'lee', texto: ['las aprobadas'] },
+          { acceso: 'propio', texto: ['edita la suya'] },
+          { acceso: 'escribe', texto: ['crea, aprueba,', 'suspende'] },
+          { acceso: 'nada' },
+        ],
+      },
+      {
+        recurso: 'Impuestos, categorías',
+        detalle: 'cotizaciones, zonas, cupones',
+        celdas: [{ acceso: 'lee' }, { acceso: 'lee' }, { acceso: 'lee' }, { acceso: 'escribe' }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Registro de auditoría',
+        celdas: [{ acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'lee', texto: ['solo lee'] }, { acceso: 'nada' }],
+      },
+    ]
+  : [
+      {
+        recurso: 'Catalog',
+        detalle: 'products, active offers, stores',
+        celdas: [{ acceso: 'lee' }, { acceso: 'lee' }, { acceso: 'lee', texto: ['plus all their own'] }, { acceso: 'lee', texto: ['inactive ones too'] }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Publish products and offers',
+        celdas: [{ acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'propio', texto: ['only in their store'] }, { acceso: 'nada' }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Cart, lists and alerts',
+        detalle: 'also addresses and history',
+        celdas: [{ acceso: 'nada', texto: ['cart in a cookie'] }, { acceso: 'propio', texto: ['only their own'] }, { acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Orders',
+        detalle: 'create and confirm payment',
+        celdas: [
+          { acceso: 'nada' },
+          { acceso: 'lee', texto: ['their own'] },
+          { acceso: 'propio', texto: ['advance their part'] },
+          { acceso: 'nada', texto: ['cannot see them'] },
+          { acceso: 'escribe', texto: ['registrar_pedido,', 'confirmar_pago'] },
+        ],
+      },
+      {
+        recurso: 'Reviews and questions',
+        celdas: [
+          { acceso: 'lee' },
+          { acceso: 'propio', texto: ['reviews what', 'they bought'] },
+          { acceso: 'propio', texto: ['answers'] },
+          { acceso: 'escribe', texto: ['moderates'] },
+          { acceso: 'nada' },
+        ],
+      },
+      {
+        recurso: 'Stores',
+        celdas: [
+          { acceso: 'lee', texto: ['approved ones'] },
+          { acceso: 'lee', texto: ['approved ones'] },
+          { acceso: 'propio', texto: ['edits their own'] },
+          { acceso: 'escribe', texto: ['creates, approves,', 'suspends'] },
+          { acceso: 'nada' },
+        ],
+      },
+      {
+        recurso: 'Taxes, categories',
+        detalle: 'rates, zones, coupons',
+        celdas: [{ acceso: 'lee' }, { acceso: 'lee' }, { acceso: 'lee' }, { acceso: 'escribe' }, { acceso: 'nada' }],
+      },
+      {
+        recurso: 'Audit log',
+        celdas: [{ acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'nada' }, { acceso: 'lee', texto: ['read only'] }, { acceso: 'nada' }],
+      },
+    ];
+
+const notas = es
+  ? [
+      'Opinar exige un ítem propio y entregado: lo verifica la política de la tabla, no la página.',
+      'El registro de auditoría lo escribe solo un disparador (auditar); ninguna sesión, ni la del admin, puede escribirlo o borrarlo.',
+      'Nadie crea un pedido desde el navegador: no hay política de INSERT en pedidos; el servidor recalcula el total al cobrar.',
+    ]
+  : [
+      'Reviewing requires an item of your own that was delivered: the table policy checks it, not the page.',
+      'Only a trigger (auditar) writes the audit log; no session, not even the admin’s, can write or delete it.',
+      'Nobody creates an order from the browser: orders have no INSERT policy; the server recalculates the total at checkout.',
+    ];
+
+const textos = es
+  ? {
+      tablasTitulo: 'Base de datos de Tríplice',
+      tablasDesc:
+        'A un lado, lo que publican las tiendas: categorías, productos con sus variantes, y ofertas, que unen una variante con una tienda y su precio en centavos de dólar. Del otro, lo que pasa al comprar: pedidos con sus ítems, que congelan el precio y el impuesto del momento, devoluciones por ítem y opiniones de productos. Perfiles guarda el rol de cada cuenta; cotizaciones y reglas_impuesto son las reglas de la plataforma.',
+      tablasPie: 'pedido_items congela el precio y el impuesto al comprar: si la tienda cambia el precio mañana, el comprobante no cambia.',
+      permisosTitulo: 'Quién puede hacer qué en Tríplice',
+      permisosDesc:
+        'Matriz de permisos según las políticas RLS. El visitante y el comprador leen el catálogo; el comprador maneja solo su carrito, listas y alertas, ve sus pedidos y opina lo que compró. El vendedor publica productos y ofertas solo en su tienda, avanza su parte de los pedidos y responde preguntas. El admin crea y aprueba tiendas, modera, define impuestos y cotizaciones, y solo lee el registro de auditoría; no ve los pedidos. Solo el servidor crea pedidos y confirma pagos.',
+      permisosPie: 'Cada celda sale de una política de las migraciones; las pruebas de RLS corren contra Postgres de verdad.',
+      leyendaTablas: { pk: 'clave primaria', fk: 'referencia a otra tabla', auto: 'la completa el servidor o la base', vista: 'vista' },
+      leyendaPermisos: { escribe: 'escribe', propio: 'escribe solo lo suyo', lee: 'lee', nada: 'sin acceso' },
+    }
+  : {
+      tablasTitulo: 'Tríplice database',
+      tablasDesc:
+        'On one side, what stores publish: categories, products with their variants, and offers, which join a variant with a store and its price in US cents. On the other, what happens when you buy: orders with their items, which freeze the price and tax of the moment, returns per item and product reviews. Profiles store each account’s role; rates and tax rules are platform rules.',
+      tablasPie: 'pedido_items freezes price and tax at checkout: if the store changes the price tomorrow, the receipt does not change.',
+      permisosTitulo: 'Who can do what in Tríplice',
+      permisosDesc:
+        'Permission matrix from the RLS policies. Visitors and buyers read the catalog; buyers manage only their own cart, lists and alerts, see their orders and review what they bought. Sellers publish products and offers only in their store, advance their part of orders and answer questions. The admin creates and approves stores, moderates, sets taxes and rates, and only reads the audit log; they cannot see orders. Only the server creates orders and confirms payments.',
+      permisosPie: 'Every cell comes from a policy in the migrations; the RLS tests run against real Postgres.',
+      leyendaTablas: { pk: 'primary key', fk: 'reference to another table', auto: 'set by the server or the database', vista: 'view' },
+      leyendaPermisos: { escribe: 'writes', propio: 'writes only their own', lee: 'reads', nada: 'no access' },
+    };
+---
+
+<figure class="diagrama-figura">
+  <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.tablasTitulo}>
+    <DiagramaTablas
+      id="triplice-tablas"
+      ancho={1100}
+      alto={800}
+      titulo={textos.tablasTitulo}
+      descripcion={textos.tablasDesc}
+      tablas={tablas}
+      relaciones={relaciones}
+      paleta={paleta}
+      fondo={fondo}
+      leyenda={textos.leyendaTablas}
+    />
+  </div>
+  <figcaption>{textos.tablasPie}</figcaption>
+</figure>
+
+<figure class="diagrama-figura">
+  <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.permisosTitulo}>
+    <DiagramaPermisos
+      id="triplice-permisos"
+      titulo={textos.permisosTitulo}
+      descripcion={textos.permisosDesc}
+      roles={roles}
+      filas={filas}
+      notas={notas}
+      paleta={paleta}
+      leyenda={textos.leyendaPermisos}
+    />
+  </div>
+  <figcaption>{textos.permisosPie}</figcaption>
+</figure>

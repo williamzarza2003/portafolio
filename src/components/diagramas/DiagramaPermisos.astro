@@ -1,0 +1,187 @@
+---
+// Matriz de permisos: qué puede hacer cada rol con cada parte de la base (según las políticas RLS).
+import type { Acceso, FilaPermisos, Paleta } from './tipos';
+
+interface Props {
+  id: string;
+  titulo: string;
+  descripcion: string;
+  roles: { nombre: string; detalle?: string }[];
+  filas: FilaPermisos[];
+  notas: string[];
+  paleta: Paleta;
+  leyenda: Record<Acceso, string>;
+}
+
+const { id, titulo, descripcion, roles, filas, notas, paleta, leyenda } = Astro.props;
+
+const ANCHO = 1100;
+const COL_RECURSO = 300;
+const COL = (ANCHO - 40 - COL_RECURSO) / roles.length;
+const CABEZA = 78;
+const FILA = 74;
+const altoTabla = CABEZA + filas.length * FILA;
+const ALTO = altoTabla + 40 + notas.length * 20 + 44;
+const xCol = (i: number) => 20 + COL_RECURSO + i * COL + COL / 2;
+---
+
+<svg
+  class="permisos"
+  viewBox={`0 0 ${ANCHO} ${ALTO}`}
+  role="img"
+  aria-labelledby={`${id}-t ${id}-d`}
+  style={`--d-fondo:${paleta.fondo};--d-panel:${paleta.panel};--d-linea:${paleta.linea};--d-texto:${paleta.texto};--d-tenue:${paleta.tenue};--d-acento:${paleta.acento}`}
+>
+  <title id={`${id}-t`}>{titulo}</title>
+  <desc id={`${id}-d`}>{descripcion}</desc>
+  <rect width={ANCHO} height={ALTO} rx="10" fill="var(--d-fondo)" />
+
+  {
+    roles.map((r, i) => (
+      <g>
+        <rect class="col" x={20 + COL_RECURSO + i * COL + 4} y="16" width={COL - 8} height={altoTabla - 16} rx="6" />
+        <text class="rol" x={xCol(i)} y="46" text-anchor="middle">
+          {r.nombre}
+        </text>
+        {r.detalle && (
+          <text class="rol__detalle" x={xCol(i)} y="64" text-anchor="middle">
+            {r.detalle}
+          </text>
+        )}
+      </g>
+    ))
+  }
+
+  {
+    filas.map((f, j) => {
+      const y = CABEZA + j * FILA;
+      return (
+        <g>
+          <path class="raya" d={`M20 ${y}H${ANCHO - 20}`} />
+          <text class="recurso" x="34" y={y + 28}>
+            {f.recurso}
+          </text>
+          {f.detalle && (
+            <text class="recurso__detalle" x="34" y={y + 47}>
+              {f.detalle}
+            </text>
+          )}
+          {f.celdas.map((c, i) => {
+            const cx = xCol(i);
+            const cy = y + 22;
+            return (
+              <g>
+                {c.acceso === 'escribe' && <circle cx={cx} cy={cy} r="8" class="marca--escribe" />}
+                {c.acceso === 'propio' && (
+                  <g>
+                    <circle cx={cx} cy={cy} r="8" class="marca--lee" />
+                    <path d={`M${cx} ${cy - 8}A8 8 0 0 1 ${cx} ${cy + 8}Z`} class="marca--escribe" />
+                  </g>
+                )}
+                {c.acceso === 'lee' && <circle cx={cx} cy={cy} r="7" class="marca--lee" />}
+                {c.acceso === 'nada' && <path d={`M${cx - 7} ${cy}H${cx + 7}`} class="marca--nada" />}
+                {(c.texto ?? []).map((l, k) => (
+                  <text class="celda" x={cx} y={y + 46 + k * 14} text-anchor="middle">
+                    {l}
+                  </text>
+                ))}
+              </g>
+            );
+          })}
+        </g>
+      );
+    })
+  }
+
+  {
+    notas.map((n, i) => (
+      <text class="nota" x="34" y={altoTabla + 34 + i * 20}>
+        {n}
+      </text>
+    ))
+  }
+
+  <g transform={`translate(34 ${ALTO - 22})`}>
+    <circle cx="8" cy="-4" r="7" class="marca--escribe" />
+    <text class="leyenda" x="22" y="0">{leyenda.escribe}</text>
+    <g transform="translate(250 0)">
+      <circle cx="8" cy="-4" r="7" class="marca--lee" />
+      <path d="M8 -11A7 7 0 0 1 8 3Z" class="marca--escribe" />
+      <text class="leyenda" x="22" y="0">{leyenda.propio}</text>
+    </g>
+    <g transform="translate(540 0)">
+      <circle cx="8" cy="-4" r="6" class="marca--lee" />
+      <text class="leyenda" x="22" y="0">{leyenda.lee}</text>
+    </g>
+    <g transform="translate(720 0)">
+      <path d="M1 -4H15" class="marca--nada" />
+      <text class="leyenda" x="22" y="0">{leyenda.nada}</text>
+    </g>
+  </g>
+</svg>
+
+<style>
+  .permisos {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--sans);
+  }
+
+  .col {
+    fill: var(--d-panel);
+  }
+
+  .rol {
+    fill: var(--d-acento);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .rol__detalle,
+  .recurso__detalle,
+  .celda,
+  .leyenda {
+    fill: var(--d-tenue);
+    font-size: 12px;
+  }
+
+  .raya {
+    stroke: var(--d-linea);
+    stroke-width: 1;
+  }
+
+  .recurso {
+    fill: var(--d-texto);
+    font-size: 14.5px;
+    font-weight: 500;
+  }
+
+  .celda {
+    fill: var(--d-texto);
+  }
+
+  .marca--escribe {
+    fill: var(--d-acento);
+  }
+
+  .marca--lee {
+    fill: none;
+    stroke: var(--d-texto);
+    stroke-width: 1.6;
+  }
+
+  .marca--nada {
+    stroke: var(--d-linea);
+    stroke-width: 2;
+  }
+
+  .nota {
+    fill: var(--d-tenue);
+    font-size: 12.5px;
+  }
+
+  .leyenda {
+    font-size: 12.5px;
+  }
+</style>

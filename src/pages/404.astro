@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import Nanduti from '../components/Nanduti.astro';
+import { ruta, t } from '../i18n/ui';
+
+// Una sola página 404 en los dos idiomas (Vercel sirve la misma para cualquier ruta).
+---
+
+<Base idioma="es" titulo="Página no encontrada · William Zarza" descripcion={t('es', '404.texto')} indexar={false}>
+  <section class="contenedor error">
+    <Nanduti class="error__tejido" />
+    <div>
+      <h1>{t('es', '404.titulo')}</h1>
+      <p>{t('es', '404.texto')}</p>
+      <p><a class="boton boton--lleno" href={ruta('es')}>{t('es', '404.volver')}</a></p>
+      <div lang="en" class="error__en">
+        <h2>{t('en', '404.titulo')}</h2>
+        <p>{t('en', '404.texto')}</p>
+        <p><a class="boton" href={ruta('en')}>{t('en', '404.volver')}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .error {
+    display: grid;
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+    gap: 2rem 4rem;
+    align-items: center;
+    padding-block: clamp(3rem, 10vw, 7rem);
+  }
+
+  .error :global(.error__tejido) {
+    opacity: 0.5;
+  }
+
+  h1 {
+    font-size: var(--t-4);
+  }
+
+  h2 {
+    font-size: var(--t-2);
+  }
+
+  p {
+    margin-top: 1rem;
+    color: var(--humo);
+    max-width: 32rem;
+  }
+
+  .error__en {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--lino);
+  }
+
+  @media (max-width: 40rem) {
+    .error {
+      grid-template-columns: 1fr;
+    }
+
+    .error :global(.error__tejido) {
+      width: 10rem;
+    }
+  }
+</style>

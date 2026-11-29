@@ -1,0 +1,89 @@
+---
+// El anillo de un proyecto, solo, para su fila. Se teje cuando la fila entra en pantalla:
+// el título de la fila define view-timeline-name: --fila (view() no sirve dentro de un SVG).
+import { capasAnillo } from '../lib/nanduti';
+
+interface Props {
+  color: string;
+  /** Posición del proyecto: cuanto más afuera en el ñandutí, más picos. */
+  orden: number;
+}
+
+const { color, orden } = Astro.props;
+const C = 24;
+const anillo = { radio: 14, petalos: 20 - orden * 2, alto: 7 };
+const capas = capasAnillo(C, C, anillo);
+---
+
+<svg class="mini" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" style={`--color:${color}`}>
+  <circle cx={C} cy={C} r={anillo.radio} pathLength="1" />
+  <path d={capas.picos} pathLength="1" />
+  <path class="mini__lazos" d={capas.lazos} pathLength="1" />
+  <circle class="mini__centro" cx={C} cy={C} r="2.2" />
+</svg>
+
+<style>
+  .mini {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    fill: none;
+    stroke: var(--color);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  .mini circle {
+    stroke-opacity: 0.5;
+  }
+
+  .mini__lazos {
+    stroke-opacity: 0.7;
+  }
+
+  .mini .mini__centro {
+    fill: var(--color);
+    stroke: none;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mini > :not(.mini__centro) {
+        stroke-dasharray: 1;
+        animation: tejer-mini linear both;
+        /* Por variable: así el minificador no la mete en el shorthand animation, que no la admite. */
+        --linea: --fila;
+        animation-timeline: var(--linea);
+        animation-range: entry 60% cover 46%;
+      }
+
+      .mini__centro {
+        animation: encender-mini linear both;
+        --linea: --fila;
+        animation-timeline: var(--linea);
+        animation-range: cover 38% cover 46%;
+      }
+    }
+  }
+
+  @keyframes tejer-mini {
+    from {
+      stroke-dashoffset: 1;
+    }
+
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes encender-mini {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+</style>

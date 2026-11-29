@@ -1,0 +1,146 @@
+---
+import { htmlLang, otroIdioma, ruta, t, traducirRuta, type Idioma } from '../i18n/ui';
+
+interface Props {
+  idioma: Idioma;
+  /** En los casos de estudio, la barra toma los colores del proyecto. */
+  paleta?: { fondo: string; tinta: string };
+}
+
+const { idioma, paleta } = Astro.props;
+const otro = otroIdioma(idioma);
+const inicio = ruta(idioma);
+---
+
+<div class:list={['barra', { 'barra--proyecto': paleta }]} style={paleta && `--cab-fondo:${paleta.fondo};--cab-tinta:${paleta.tinta}`}>
+<header class="cabecera contenedor">
+  <a class="cabecera__marca" href={inicio} aria-label={t(idioma, 'nav.inicio')}>
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-opacity=".45" />
+      <circle cx="16" cy="16" r="8" fill="none" stroke="var(--rosa)" stroke-width="1.5" />
+      <circle cx="16" cy="16" r="2.6" fill="var(--sol)" />
+    </svg>
+    <span>William Zarza</span>
+  </a>
+  <nav aria-label={idioma === 'es' ? 'Principal' : 'Main'}>
+    <ul>
+      <li><a href={`${inicio}#proyectos`}>{t(idioma, 'nav.proyectos')}</a></li>
+      <li class="opcional"><a href={`${inicio}#habilidades`}>{t(idioma, 'nav.habilidades')}</a></li>
+      <li class="opcional"><a href={`${inicio}#sobre-mi`}>{t(idioma, 'nav.sobre')}</a></li>
+      <li><a href={`${inicio}#contacto`}>{t(idioma, 'nav.contacto')}</a></li>
+      <li>
+        <a class="cabecera__idioma" href={traducirRuta(Astro.url.pathname, otro)} hreflang={htmlLang[otro]} lang={htmlLang[otro]}>
+          <span class="largo">{t(idioma, 'nav.idioma')}</span>
+          <span class="corto" aria-hidden="true">{otro.toUpperCase()}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+</div>
+
+<style>
+  .barra--proyecto {
+    background: var(--cab-fondo);
+    color: var(--cab-tinta);
+    --hilo: var(--cab-tinta);
+    --humo: color-mix(in srgb, var(--cab-tinta) 82%, var(--cab-fondo));
+    --lino: color-mix(in srgb, var(--cab-tinta) 35%, var(--cab-fondo));
+    --rosa: var(--cab-tinta);
+  }
+
+  .cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.1rem;
+  }
+
+  .cabecera__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--hilo);
+    text-decoration: none;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: var(--t-1);
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+
+  ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.4rem, 2vw, 1.6rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+    color: var(--humo);
+    text-decoration: none;
+    font-size: var(--t-0);
+  }
+
+  nav a:hover {
+    color: var(--hilo);
+  }
+
+  /* Píldora con aire a los costados y 40 px de alto. */
+  nav .cabecera__idioma {
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.3rem 1.05rem;
+    color: var(--hilo);
+    border: 1px solid var(--lino);
+    border-radius: 999px;
+    line-height: 1.2;
+  }
+
+  .cabecera__idioma:hover {
+    border-color: var(--hilo);
+  }
+
+  @media (max-width: 52rem) {
+    .opcional {
+      display: none;
+    }
+  }
+
+  .corto {
+    display: none;
+  }
+
+  @media (max-width: 30rem) {
+    .largo {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .corto {
+      display: inline;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    nav .cabecera__idioma {
+      min-width: 2.75rem;
+      padding-inline: 0.6rem;
+    }
+
+    ul {
+      gap: 0.6rem;
+    }
+  }
+</style>

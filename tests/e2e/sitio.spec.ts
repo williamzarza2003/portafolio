@@ -1,0 +1,100 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { proyectos } from '../../src/data/proyectos';
+
+const paginas = ['/es/', '/en/', ...proyectos.flatMap((p) => [`/es/proyectos/${p.slug}/`, `/en/proyectos/${p.slug}/`])];
+
+test.describe('cada página', () => {
+  for (const ruta of paginas) {
+    test(`${ruta} carga, tiene un solo h1 y no desborda a lo ancho`, async ({ page }) => {
+      const respuesta = await page.goto(ruta);
+      expect(respuesta?.status()).toBe(200);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(desborde).toBeLessThanOrEqual(0);
+    });
+
+    test(`${ruta} no tiene errores de accesibilidad (axe, WCAG AA)`, async ({ page }) => {
+      await page.goto(ruta);
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
+    });
+  }
+});
+
+test('el inicio en español tiene lang, hreflang y la imagen para compartir', async ({ page }) => {
+  await page.goto('/es/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es-PY');
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://williamzarza.vercel.app/en/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://williamzarza.vercel.app/og-es.png');
+});
+
+test('el selector de idioma lleva a la misma página en inglés', async ({ page }) => {
+  await page.goto('/es/proyectos/cambio-cde/');
+  await page.locator('.cabecera__idioma').click();
+  await expect(page).toHaveURL(/\/en\/proyectos\/cambio-cde\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('h2').first()).toHaveText('The problem');
+});
+
+test('el índice lleva a cada caso de estudio', async ({ page }) => {
+  await page.goto('/es/');
+  const enlaces = page.locator('.indice a');
+  await expect(enlaces).toHaveCount(proyectos.length);
+  await enlaces.nth(2).click();
+  await expect(page).toHaveURL(/\/es\/proyectos\/kuarahy\/$/);
+  await expect(page.locator('h1')).toHaveText('Kuarahy');
+});
+
+test('al pasar por un proyecto del índice se enciende su anillo', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'En el celular no hay hover');
+  await page.goto('/es/');
+  await page.locator('.indice a[data-hilo="nativa-cafe"]').hover();
+  const opacidad = (slug: string) =>
+    page.locator(`.hero .anillo[data-hilo="${slug}"]`).evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect.poll(() => opacidad('nativa-cafe')).toBe(1);
+  await expect.poll(() => opacidad('triplice')).toBeLessThan(0.2);
+});
+
+test('el foco del teclado empieza en "Saltar al contenido" y se ve', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Prueba de teclado');
+  await page.goto('/es/');
+  await page.keyboard.press('Tab');
+  const saltar = page.locator('.saltar');
+  await expect(saltar).toBeFocused();
+  const outline = await saltar.evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(outline).not.toBe('none');
+});
+
+test('el CV se descarga como PDF', async ({ request }) => {
+  const r = await request.get('/cv/william-zarza-cv.pdf');
+  expect(r.status()).toBe(200);
+  expect((await r.body()).subarray(0, 4).toString()).toBe('%PDF');
+});
+
+test('una dirección que no existe muestra la 404 en los dos idiomas', async ({ page }) => {
+  const r = await page.goto('/es/no-existe/');
+  expect(r?.status()).toBe(404);
+  await expect(page.locator('h1')).toHaveText('Esta página no existe');
+  await expect(page.getByRole('link', { name: 'Go to the home page' })).toBeVisible();
+});
+
+test('el sitemap incluye los dos idiomas', async ({ request }) => {
+  const r = await request.get('/sitemap-0.xml');
+  const xml = await r.text();
+  expect(xml).toContain('https://williamzarza.vercel.app/es/proyectos/triplice/');
+  expect(xml).toContain('hreflang="en"');
+});
+
+test('los anillos se tejen al hacer scroll (y quedan tejidos al llegar)', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'scroll-timeline');
+  await page.goto('/es/');
+  const offset = (sel: string) => page.locator(sel).first().evaluate((el) => parseFloat(getComputedStyle(el).strokeDashoffset));
+  const mini = '#proyecto-kuarahy .mini path';
+  expect(await offset(mini)).toBeGreaterThan(0.9);
+  await page.locator('#proyecto-kuarahy h3').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => offset(mini)).toBeLessThan(0.05);
+  // El ñandutí grande nunca queda a medio tejer cuando está a la vista.
+  await page.locator('.hero__tejido').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await expect.poll(() => offset('.hero .anillo[data-hilo="triplice"] path')).toBeLessThan(0.05);
+});

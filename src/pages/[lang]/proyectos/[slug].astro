@@ -1,0 +1,632 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Nanduti from '../../../components/Nanduti.astro';
+import DiagramasTriplice from '../../../components/diagramas/DiagramasTriplice.astro';
+import DiagramasCambio from '../../../components/diagramas/DiagramasCambio.astro';
+import { proyectos, siguienteProyecto, type Proyecto, type Puntajes } from '../../../data/proyectos';
+import { captura } from '../../../lib/capturas';
+import { idiomas, ruta, t, type ClaveUi, type Idioma } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return idiomas.flatMap((lang) => proyectos.map((proyecto) => ({ params: { lang, slug: proyecto.slug }, props: { proyecto } })));
+}
+
+interface Props {
+  proyecto: Proyecto;
+}
+
+const { proyecto: p } = Astro.props;
+const idioma = Astro.params.lang as Idioma;
+const tx = p.textos[idioma];
+const principal = p.principal ?? p.portada;
+const siguiente = siguienteProyecto(p.slug);
+const categorias: ClaveUi[] = ['caso.rendimiento', 'caso.accesibilidad', 'caso.practicas', 'caso.seo'];
+const filas: { clave: ClaveUi; puntajes: Puntajes }[] = [
+  { clave: 'caso.celular', puntajes: p.lighthouse.celular },
+  { clave: 'caso.escritorio', puntajes: p.lighthouse.escritorio },
+];
+const todos = [...p.lighthouse.celular, ...p.lighthouse.escritorio];
+const rangoLighthouse = Math.min(...todos) === 100 ? '100' : `${Math.min(...todos)}–100`;
+const nivel = (n: number) => (n >= 90 ? 'bien' : n >= 50 ? 'medio' : 'mal');
+const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case study'} · William Zarza`;
+---
+
+<Base idioma={idioma} titulo={titulo} descripcion={tx.resumen} tema={p.paleta.fondo} paleta={p.paleta}>
+  <article style={`--color:${p.hilo};--p-fondo:${p.paleta.fondo};--p-tinta:${p.paleta.tinta};--p-acento:${p.paleta.acento}`}>
+    <header class="portada">
+      <div class="contenedor portada__grilla">
+        <div>
+          <a class="portada__volver" href={`${ruta(idioma)}#proyectos`}>{t(idioma, 'caso.volver')}</a>
+          <h1>{p.nombre}</h1>
+          <p class="portada__resumen">{tx.resumen}</p>
+          <div class="portada__acciones">
+            <a class="boton boton--proyecto" href={p.demo}>{t(idioma, 'proyectos.demo')}</a>
+            <a class="boton boton--contorno" href={p.codigo}>{t(idioma, 'proyectos.codigo')}</a>
+          </div>
+        </div>
+        <Nanduti activo={p.slug} class="portada__tejido" />
+      </div>
+    </header>
+
+    <div class="contenedor">
+      <figure class="principal">
+        <Picture
+          src={captura(principal.escritorio)}
+          formats={['avif', 'webp']}
+      fallbackFormat="webp"
+          widths={[480, 800, 1200, 1600, 2000]}
+          sizes="(min-width: 77rem) 72rem, 92vw"
+          alt={idioma === 'es' ? `${p.nombre} ${t(idioma, 'caso.capturaEscritorio')}` : `${p.nombre} ${t(idioma, 'caso.capturaEscritorio')}`}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+
+      <ul class="cifras">
+        {
+          p.cifras[idioma].map((c) => (
+            <li>
+              <span class="cifras__valor">{c.valor}</span>
+              <span class="cifras__etiqueta">{c.etiqueta}</span>
+            </li>
+          ))
+        }
+        <li>
+          <span class="cifras__valor">{rangoLighthouse}</span>
+          <span class="cifras__etiqueta">{t(idioma, 'caso.cifraLighthouse')}</span>
+        </li>
+      </ul>
+
+      <dl class="ficha">
+        <div><dt>{t(idioma, 'caso.rol')}</dt><dd>{tx.rol}</dd></div>
+        <div><dt>{t(idioma, 'caso.anio')}</dt><dd>{p.anio}</dd></div>
+        <div><dt>{t(idioma, 'caso.estado')}</dt><dd>{tx.estado}</dd></div>
+        <div class="ficha__stack"><dt>{t(idioma, 'caso.stack')}</dt><dd>{p.stack.join(', ')}</dd></div>
+      </dl>
+
+      <div class="cuerpo">
+        <section aria-labelledby="h-problema">
+          <h2 id="h-problema">{t(idioma, 'caso.problema')}</h2>
+          <div class="prosa">{tx.problema.map((x) => <p>{x}</p>)}</div>
+        </section>
+
+        <section aria-labelledby="h-decisiones">
+          <h2 id="h-decisiones">{t(idioma, 'caso.decisiones')}</h2>
+          <div class="decisiones">
+            {
+              tx.decisiones.map((d) => (
+                <div class="decision">
+                  <h3>{d.titulo}</h3>
+                  <p>{d.texto}</p>
+                </div>
+              ))
+            }
+          </div>
+        </section>
+
+        {
+          (p.slug === 'triplice' || p.slug === 'cambio-cde') && (
+            <section class="construccion" aria-labelledby="h-construccion">
+              <h2 id="h-construccion">{t(idioma, 'caso.construccion')}</h2>
+              <p class="construccion__bajada">
+                {t(idioma, 'caso.construccionBajada')} <span class="construccion__desliza">{t(idioma, 'caso.desliza')}</span>
+              </p>
+              {p.slug === 'triplice' ? <DiagramasTriplice idioma={idioma} /> : <DiagramasCambio idioma={idioma} />}
+            </section>
+          )
+        }
+
+        <section aria-labelledby="h-dificil">
+          <h2 id="h-dificil">{t(idioma, 'caso.dificil')}</h2>
+          <div class="prosa">{tx.dificil.map((x) => <p>{x}</p>)}</div>
+        </section>
+
+        <section aria-labelledby="h-resultado">
+          <h2 id="h-resultado">{t(idioma, 'caso.resultado')}</h2>
+          <div class="prosa">{tx.resultado.map((x) => <p>{x}</p>)}</div>
+          <div class="galeria">
+            <figure class="galeria__celular">
+              <Picture
+                src={captura(principal.celular)}
+                formats={['avif', 'webp']}
+      fallbackFormat="webp"
+                widths={[240, 390, 600]}
+                sizes="(min-width: 50rem) 14rem, 60vw"
+                alt={`${p.nombre} ${t(idioma, 'caso.capturaCelular')}`}
+                loading="lazy"
+              />
+              <figcaption>{p.nombre} {t(idioma, 'caso.capturaCelular')}</figcaption>
+            </figure>
+            {
+              p.capturas.map((c) => (
+                <figure class:list={{ 'galeria__celular': c.celular }}>
+                  <Picture
+                    src={captura(c.imagen)}
+                    formats={['avif', 'webp']}
+      fallbackFormat="webp"
+                    widths={c.celular ? [240, 390] : [480, 800, 1200]}
+                    sizes={c.celular ? '(min-width: 50rem) 14rem, 60vw' : '(min-width: 75rem) 34rem, 94vw'}
+                    alt={c.alt[idioma]}
+                    loading="lazy"
+                  />
+                  <figcaption>{c.pie[idioma]}</figcaption>
+                </figure>
+              ))
+            }
+          </div>
+        </section>
+
+        <section aria-labelledby="h-calidad">
+          <h2 id="h-calidad">{t(idioma, 'caso.calidad')}</h2>
+          <h3 class="calidad__sub">{t(idioma, 'caso.lighthouse')}</h3>
+          <div class="tabla">
+            <table>
+              <thead>
+                <tr>
+                  <td></td>
+                  {filas.map((f) => <th scope="col">{t(idioma, f.clave)}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  categorias.map((c, i) => (
+                    <tr>
+                      <th scope="row">{t(idioma, c)}</th>
+                      {filas.map((f) => (
+                        <td>
+                          <span class:list={['puntaje', `puntaje--${nivel(f.puntajes[i])}`]}>{f.puntajes[i]}</span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="nota">{t(idioma, 'caso.lighthouseNota')}</p>
+          <h3 class="calidad__sub">{t(idioma, 'caso.pruebas')}</h3>
+          <p class="prosa">{tx.pruebas}</p>
+        </section>
+      </div>
+
+      <nav class="siguiente" aria-label={t(idioma, 'caso.siguiente')} style={`--color-sig:${siguiente.hilo}`}>
+        <a href={ruta(idioma, `proyectos/${siguiente.slug}`)}>
+          <span class="siguiente__etiqueta">{t(idioma, 'caso.siguiente')}</span>
+          <span class="siguiente__nombre">{siguiente.nombre}</span>
+          <span class="siguiente__resumen">{siguiente.textos[idioma].resumen}</span>
+        </a>
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .portada {
+    background: var(--p-fondo);
+    color: var(--p-tinta);
+    padding-block: clamp(1rem, 3vw, 2rem) clamp(7rem, 14vw, 11rem);
+    overflow: hidden;
+  }
+
+  .portada__grilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .portada__volver {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--p-tinta);
+    font-size: var(--t-0);
+  }
+
+  .portada :focus-visible {
+    outline-color: var(--p-tinta);
+  }
+
+  h1 {
+    margin-top: 1rem;
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 5rem);
+    letter-spacing: -0.015em;
+  }
+
+  .portada__resumen {
+    margin-top: 1rem;
+    max-width: 36rem;
+    font-size: clamp(var(--t-1), 1rem + 0.35vw, 1.25rem);
+  }
+
+  .portada__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .boton--proyecto {
+    background: var(--p-tinta);
+    color: var(--p-fondo);
+    border-color: var(--p-tinta);
+  }
+
+  .boton--proyecto:hover {
+    background: var(--p-acento);
+    border-color: var(--p-acento);
+    color: var(--p-fondo);
+  }
+
+  .boton--contorno {
+    color: var(--p-tinta);
+    border-color: var(--p-tinta);
+  }
+
+  .boton--contorno:hover {
+    background: color-mix(in srgb, var(--p-tinta) 12%, transparent);
+  }
+
+  /* El ñandutí del sitio, con el anillo de este proyecto encendido. */
+  .portada__grilla :global(.portada__tejido) {
+    --hilo: var(--p-tinta);
+    width: 100%;
+    opacity: 0.9;
+  }
+
+  /* Sobre la paleta del proyecto, los hilos toman su tinta (el color propio se perdería en su fondo). */
+  .portada__grilla :global(.portada__tejido .anillo) {
+    stroke: var(--p-tinta);
+  }
+
+  .portada__grilla :global(.portada__tejido .anillo--activo) {
+    stroke: var(--p-acento);
+    stroke-width: 2.4;
+  }
+
+  .principal {
+    margin: calc(-1 * clamp(5rem, 11vw, 8.5rem)) 0 0;
+  }
+
+  .principal :global(img) {
+    border-radius: 8px;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color) 50%, transparent),
+      0 24px 60px -20px rgb(0 0 0 / 0.6);
+  }
+
+  /* Lo que se lee en diez segundos, justo debajo de la captura. */
+  .cifras {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+    margin: 2.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cifras li {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    padding-top: 0.9rem;
+    border-top: 2px solid var(--color);
+  }
+
+  .cifras__valor {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.9rem, 1.3rem + 2vw, 2.6rem);
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+
+  .cifras__etiqueta {
+    color: var(--humo);
+    font-size: var(--t-0);
+    max-width: 22rem;
+  }
+
+  .ficha {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+    margin: 2.5rem 0 0;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--lino);
+  }
+
+  .ficha__stack {
+    grid-column: 1 / -1;
+  }
+
+  .ficha dt {
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .ficha dd {
+    margin: 0.25rem 0 0;
+  }
+
+  .cuerpo {
+    display: grid;
+    gap: clamp(3rem, 7vw, 5rem);
+    padding-block: clamp(3rem, 7vw, 5rem);
+  }
+
+  .cuerpo > section {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 1rem clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .cuerpo > section > :not(h2) {
+    grid-column: 2;
+  }
+
+  h2 {
+    font-size: var(--t-3);
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  h2::after {
+    content: '';
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-top: 0.75rem;
+    background: var(--color);
+  }
+
+  /* Los diagramas ocupan todo el ancho del caso; en el celular se deslizan. */
+  .cuerpo > .construccion > :global(.diagrama-figura) {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin: 0.5rem 0 0;
+  }
+
+  .construccion__bajada {
+    color: var(--humo);
+    max-width: 40rem;
+  }
+
+  .construccion__desliza {
+    display: none;
+  }
+
+  :global(.diagrama-marco) {
+    overflow-x: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px var(--lino);
+  }
+
+  :global(.diagrama-figura figcaption) {
+    max-width: 48rem;
+    margin-top: 0.75rem;
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  :global(.diagrama-figura + .diagrama-figura) {
+    margin-top: 2.5rem;
+  }
+
+  .prosa {
+    display: grid;
+    gap: 1rem;
+    max-width: 40rem;
+    font-size: clamp(var(--t-1), 1rem + 0.2vw, 1.125rem);
+  }
+
+  .decisiones {
+    display: grid;
+    gap: 1.75rem;
+    max-width: 40rem;
+  }
+
+  .decision h3 {
+    font-size: var(--t-2);
+  }
+
+  .decision p {
+    margin-top: 0.5rem;
+    color: color-mix(in srgb, var(--hilo) 88%, var(--noche));
+  }
+
+  .galeria {
+    display: grid;
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 1.5rem;
+    align-items: start;
+  }
+
+  .galeria figure {
+    margin: 0;
+  }
+
+  .galeria {
+    grid-auto-flow: row dense;
+  }
+
+  .galeria figure:not(.galeria__celular) {
+    grid-column: 2;
+  }
+
+  .galeria .galeria__celular {
+    grid-column: 1;
+  }
+
+  .galeria :global(img) {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px var(--lino);
+  }
+
+  .galeria__celular :global(img) {
+    border-radius: 14px;
+  }
+
+  figcaption {
+    margin-top: 0.6rem;
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .calidad__sub {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: var(--t-1);
+  }
+
+  .calidad__sub + * {
+    margin-top: -0.25rem;
+  }
+
+  .tabla {
+    overflow-x: auto;
+    max-width: 30rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--lino);
+  }
+
+  thead th {
+    color: var(--humo);
+    font-weight: 400;
+    font-size: var(--t-0);
+  }
+
+  tbody th {
+    text-align: left;
+    font-weight: 400;
+  }
+
+  .puntaje {
+    display: inline-grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    font-weight: 500;
+  }
+
+  .puntaje--bien {
+    color: #6fd9a1;
+  }
+
+  .puntaje--medio {
+    color: #f0b44c;
+  }
+
+  .puntaje--mal {
+    color: #ff8a80;
+  }
+
+  .nota {
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .siguiente {
+    border-top: 1px solid var(--lino);
+    padding-block: 2.5rem 4rem;
+  }
+
+  .siguiente a {
+    display: grid;
+    gap: 0.35rem;
+    max-width: 40rem;
+    color: var(--hilo);
+    text-decoration: none;
+  }
+
+  .siguiente__etiqueta {
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .siguiente__nombre {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: var(--t-4);
+    text-decoration: underline;
+    text-decoration-color: var(--color-sig);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+
+  .siguiente__resumen {
+    color: var(--humo);
+  }
+
+  @media (max-width: 50rem) {
+    .portada__grilla {
+      grid-template-columns: 1fr;
+    }
+
+    .portada__grilla :global(.portada__tejido) {
+      display: none;
+    }
+
+    .ficha {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cuerpo > section {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cuerpo > section > :not(h2) {
+      grid-column: 1;
+    }
+
+    h2 {
+      position: static;
+    }
+
+    .galeria {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .galeria figure:not(.galeria__celular),
+    .galeria .galeria__celular {
+      grid-column: 1;
+    }
+
+    .cifras {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cifras li {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+
+    .galeria__celular {
+      width: min(100%, 15rem);
+    }
+
+    :global(.diagrama-marco) > :global(svg) {
+      min-width: 46rem;
+    }
+
+    .construccion__desliza {
+      display: inline;
+    }
+  }
+</style>
