@@ -479,7 +479,7 @@ export const proyectos: Proyecto[] = [
     demo: 'https://devspace-mu.vercel.app',
     codigo: 'https://github.com/williamzarza2003/devspace',
     stack: ['React 19', 'TypeScript', 'Vite', 'Vitest', 'ESLint', 'Prettier'],
-    lighthouse: { celular: [100, 95, 100, 100], escritorio: [100, 95, 100, 100] },
+    lighthouse: { celular: [100, 100, 100, 100], escritorio: [100, 100, 100, 100] },
     portada: { escritorio: 'devspace-1440', celular: 'devspace-390' },
     capturas: [
       {
