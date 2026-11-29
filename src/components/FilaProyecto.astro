@@ -1,0 +1,148 @@
+---
+import { Picture } from 'astro:assets';
+import type { Proyecto } from '../data/proyectos';
+import { captura } from '../lib/capturas';
+import { ruta, t, type Idioma } from '../i18n/ui';
+
+interface Props {
+  proyecto: Proyecto;
+  idioma: Idioma;
+}
+
+const { proyecto: p, idioma } = Astro.props;
+const textos = p.textos[idioma];
+const caso = ruta(idioma, `proyectos/${p.slug}`);
+---
+
+<article class="fila" id={`proyecto-${p.slug}`} style={`--color:${p.hilo}`} aria-labelledby={`titulo-${p.slug}`}>
+  <a class="fila__imagenes" href={caso} tabindex="-1" aria-hidden="true">
+    <Picture
+      class="fila__escritorio"
+      src={captura(p.portada.escritorio)}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[480, 720, 1000, 1400]}
+      sizes="(min-width: 60rem) 40rem, 92vw"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+    <Picture
+      class="fila__celular"
+      src={captura(p.portada.celular)}
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      widths={[160, 240, 360]}
+      sizes="(min-width: 60rem) 10rem, 28vw"
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <div class="fila__texto">
+    <h3 id={`titulo-${p.slug}`}>{p.nombre}</h3>
+    <p class="fila__resumen">{textos.resumen}</p>
+    <p class="fila__stack">{p.stack.slice(0, 5).join(', ')}</p>
+    <a class="boton boton--lleno fila__caso" href={caso}>
+      {t(idioma, 'proyectos.leer')} {p.nombre}
+    </a>
+    <ul class="fila__acciones">
+      <li><a href={p.demo}>{t(idioma, 'proyectos.demo')}</a></li>
+      <li><a href={p.codigo}>{t(idioma, 'proyectos.codigo')}</a></li>
+    </ul>
+  </div>
+</article>
+
+<style>
+  .fila {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .fila + :global(.fila) {
+    border-top: 1px solid var(--lino);
+  }
+
+  .fila__imagenes {
+    position: relative;
+    display: block;
+    padding-right: 12%;
+    padding-bottom: 6%;
+  }
+
+  .fila__imagenes :global(img) {
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color) 55%, transparent);
+  }
+
+  .fila__imagenes :global(.fila__celular) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 25%;
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color) 70%, transparent),
+      0 0 0 5px var(--noche);
+  }
+
+  .fila__imagenes:hover :global(.fila__escritorio) {
+    box-shadow: 0 0 0 2px var(--color);
+  }
+
+  h3 {
+    font-size: var(--t-3);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* El hilo del proyecto, el mismo color que su anillo en el ñandutí. */
+  h3::before {
+    content: '';
+    width: 1.75rem;
+    height: 2px;
+    background: var(--color);
+    flex: none;
+  }
+
+  .fila__resumen {
+    margin-top: 0.85rem;
+    max-width: 34rem;
+  }
+
+  .fila__stack {
+    margin-top: 0.75rem;
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .fila__caso {
+    margin-top: 1.5rem;
+  }
+
+  .fila__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fila__acciones a:not(.boton) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  @media (max-width: 60rem) {
+    .fila {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

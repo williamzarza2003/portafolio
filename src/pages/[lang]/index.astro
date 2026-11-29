@@ -1,0 +1,353 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Nanduti from '../../components/Nanduti.astro';
+import FilaProyecto from '../../components/FilaProyecto.astro';
+import foto from '../../assets/william-zarza.jpg';
+import { proyectos } from '../../data/proyectos';
+import { contacto, habilidades, sobreMi } from '../../data/perfil';
+import { idiomas, ruta, t, type Idioma } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return idiomas.map((lang) => ({ params: { lang } }));
+}
+
+const idioma = Astro.params.lang as Idioma;
+
+// Al pasar por un proyecto del índice se enciende su anillo y se apagan los demás.
+const reglasHilo = proyectos
+  .map(
+    (p) =>
+      `.hero:has(.indice a[data-hilo="${p.slug}"]:is(:hover,:focus-visible)) .anillo:not([data-hilo="${p.slug}"]){opacity:.12}` +
+      `.hero:has(.indice a[data-hilo="${p.slug}"]:is(:hover,:focus-visible)) .anillo[data-hilo="${p.slug}"]{opacity:1;stroke-width:2.2}`,
+  )
+  .join('');
+const personaJson = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'William Zarza',
+  jobTitle: idioma === 'es' ? 'Desarrollador web' : 'Web developer',
+  address: { '@type': 'PostalAddress', addressLocality: 'Ciudad del Este', addressCountry: 'PY' },
+  url: 'https://williamzarza.vercel.app/',
+  sameAs: [contacto.github, contacto.linkedin],
+});
+---
+
+<Base idioma={idioma} titulo={t(idioma, 'meta.titulo')} descripcion={t(idioma, 'meta.descripcion')}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={personaJson} />
+    <style set:html={reglasHilo}></style>
+  </Fragment>
+
+  <section class="hero contenedor" aria-labelledby="titulo-hero">
+    <div class="hero__texto">
+      <div class="hero__firma">
+        <Image src={foto} alt={t(idioma, 'hero.foto')} width={88} height={88} densities={[1, 2]} loading="eager" fetchpriority="high" />
+        <p>
+          <span class="hero__nombre">{t(idioma, 'hero.saludo')}</span>
+          <span class="hero__rol">{t(idioma, 'hero.rol')}</span>
+        </p>
+      </div>
+      <h1 id="titulo-hero">{t(idioma, 'hero.titulo')}</h1>
+      <p class="hero__bajada">{t(idioma, 'hero.bajada')}</p>
+      <div class="hero__acciones">
+        <a class="boton boton--lleno" href="#proyectos">{t(idioma, 'hero.verProyectos')}</a>
+        <a class="boton" href={contacto.cv} download="William-Zarza-CV.pdf" type="application/pdf">{t(idioma, 'hero.cv')}</a>
+      </div>
+    </div>
+
+    <div class="hero__tejido">
+      <Nanduti etiqueta={t(idioma, 'hero.tejido')} tejer />
+    </div>
+
+    <nav class="indice" aria-labelledby="titulo-indice">
+      <h2 id="titulo-indice" class="indice__titulo">{t(idioma, 'hero.indice')}</h2>
+      <ul>
+        {
+          proyectos.map((p) => (
+            <li style={`--color:${p.hilo}`}>
+              <a href={ruta(idioma, `proyectos/${p.slug}`)} data-hilo={p.slug}>
+                <span class="indice__nombre">{p.nombre}</span>
+                <span class="indice__que">{p.textos[idioma].indice}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </section>
+
+  <section class="seccion" id="proyectos" aria-labelledby="titulo-proyectos">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-proyectos">{t(idioma, 'proyectos.titulo')}</h2>
+      <p class="seccion__bajada">{t(idioma, 'proyectos.bajada')}</p>
+      <div class="proyectos">
+        {proyectos.map((p) => <FilaProyecto proyecto={p} idioma={idioma} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion" id="habilidades" aria-labelledby="titulo-habilidades">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-habilidades">{t(idioma, 'habilidades.titulo')}</h2>
+      <p class="seccion__bajada">{t(idioma, 'habilidades.bajada')}</p>
+      <dl class="habilidades">
+        {
+          habilidades.map((g) => (
+            <div class="grupo">
+              <dt>{g.titulo[idioma]}</dt>
+              <dd>
+                <p class="grupo__donde">{g.donde[idioma]}</p>
+                <p class="grupo__items">{g.items.join(', ')}</p>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="seccion" id="sobre-mi" aria-labelledby="titulo-sobre">
+    <div class="contenedor sobre">
+      <h2 class="seccion__titulo" id="titulo-sobre">{t(idioma, 'sobre.titulo')}</h2>
+      <div class="sobre__texto">
+        {sobreMi[idioma].map((parrafo) => <p>{parrafo}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion contacto" id="contacto" aria-labelledby="titulo-contacto">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-contacto">{t(idioma, 'contacto.titulo')}</h2>
+      <p class="seccion__bajada">{t(idioma, 'contacto.bajada')}</p>
+      <a class="contacto__correo" href={`mailto:${contacto.correo}`}>{contacto.correo}</a>
+      <ul class="contacto__enlaces">
+        <li><a class="boton boton--lleno" href={`mailto:${contacto.correo}`}>{t(idioma, 'contacto.correo')}</a></li>
+        <li><a class="boton" href={contacto.linkedin}>{t(idioma, 'contacto.linkedin')}</a></li>
+        <li><a class="boton" href={contacto.github}>{t(idioma, 'contacto.github')}</a></li>
+        <li><a class="boton" href={contacto.cv} download="William-Zarza-CV.pdf" type="application/pdf">{t(idioma, 'contacto.cv')}</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-areas:
+      'texto tejido'
+      'indice tejido';
+    column-gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .hero__texto {
+    grid-area: texto;
+  }
+
+  .hero__tejido {
+    grid-area: tejido;
+    align-self: center;
+    width: min(100%, 44rem);
+    justify-self: end;
+    margin-right: calc(-0.5 * var(--margen));
+  }
+
+  .hero__firma {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero__firma img {
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--lino);
+  }
+
+  .hero__firma p {
+    display: grid;
+    line-height: 1.35;
+  }
+
+  .hero__nombre {
+    font-weight: 500;
+  }
+
+  .hero__rol {
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  h1 {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    font-size: var(--t-5);
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+  }
+
+  .hero__bajada {
+    margin-top: 1.25rem;
+    max-width: 34rem;
+    color: var(--humo);
+    font-size: clamp(var(--t-1), 0.95rem + 0.4vw, 1.2rem);
+  }
+
+  .hero__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .indice {
+    grid-area: indice;
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    max-width: 30rem;
+  }
+
+  .indice__titulo {
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: var(--t-0);
+    color: var(--humo);
+  }
+
+  .indice ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+  }
+
+  .indice a {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    column-gap: 0.7rem;
+    align-items: baseline;
+    padding-block: 0.6rem;
+    color: var(--hilo);
+    text-decoration: none;
+    border-bottom: 1px solid var(--lino);
+  }
+
+  .indice a::before {
+    content: '';
+    align-self: center;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    border: 2px solid var(--color);
+    transition: background-color 0.2s;
+  }
+
+  .indice a:hover::before,
+  .indice a:focus-visible::before {
+    background: var(--color);
+  }
+
+  .indice a:hover .indice__nombre {
+    text-decoration: underline;
+    text-decoration-color: var(--color);
+    text-underline-offset: 0.25em;
+  }
+
+  .indice__nombre {
+    font-weight: 500;
+  }
+
+  .indice__que {
+    justify-self: end;
+    text-align: right;
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .proyectos {
+    margin-top: clamp(1rem, 3vw, 2rem);
+  }
+
+  .habilidades {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 2.25rem clamp(1.5rem, 4vw, 3rem);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+  }
+
+  .grupo {
+    border-top: 2px solid var(--lino);
+    padding-top: 1rem;
+  }
+
+  .grupo dt {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: var(--t-2);
+  }
+
+  .grupo dd {
+    margin: 0.5rem 0 0;
+  }
+
+  .grupo__donde {
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .grupo__items {
+    margin-top: 0.75rem;
+  }
+
+  .sobre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  }
+
+  .sobre__texto {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 40rem;
+    font-size: clamp(var(--t-1), 1rem + 0.25vw, 1.15rem);
+  }
+
+  .contacto__correo {
+    display: inline-block;
+    margin-top: 2rem;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 0.6rem + 3.2vw, 2.6rem);
+    color: var(--hilo);
+    text-decoration-color: var(--rosa);
+    overflow-wrap: anywhere;
+  }
+
+  .contacto__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 60rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'texto' 'tejido' 'indice';
+    }
+
+    .hero__tejido {
+      justify-self: center;
+      width: min(100%, 26rem);
+      margin-top: 3rem;
+    }
+
+    .sobre {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
