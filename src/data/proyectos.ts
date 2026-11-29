@@ -46,6 +46,8 @@ export interface Proyecto {
   stack: string[];
   lighthouse: { celular: Puntajes; escritorio: Puntajes };
   portada: { escritorio: string; celular: string };
+  /** Captura de arriba del caso, si no conviene repetir la portada. */
+  principal?: { escritorio: string; celular: string };
   capturas: Captura[];
   textos: Bilingue<TextosProyecto>;
 }
@@ -378,6 +380,8 @@ export const proyectos: Proyecto[] = [
     stack: ['React 19', 'TypeScript', 'Vite', 'Vercel Functions', 'Telegram Bot API', 'n8n', 'Vitest'],
     lighthouse: { celular: [99, 100, 100, 100], escritorio: [100, 100, 100, 100] },
     portada: { escritorio: 'nativa-1440', celular: 'nativa-390' },
+    // La portada de Nativa tiene su propio ñandutí: en el caso competía con el del sitio.
+    principal: { escritorio: 'nativa-carta-1440', celular: 'nativa-carta-390' },
     capturas: [
       {
         imagen: 'nativa-proceso',

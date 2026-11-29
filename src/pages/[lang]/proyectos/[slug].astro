@@ -17,6 +17,7 @@ interface Props {
 const { proyecto: p } = Astro.props;
 const idioma = Astro.params.lang as Idioma;
 const tx = p.textos[idioma];
+const principal = p.principal ?? p.portada;
 const siguiente = siguienteProyecto(p.slug);
 const categorias: ClaveUi[] = ['caso.rendimiento', 'caso.accesibilidad', 'caso.practicas', 'caso.seo'];
 const filas: { clave: ClaveUi; puntajes: Puntajes }[] = [
@@ -47,7 +48,7 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
     <div class="contenedor">
       <figure class="principal">
         <Picture
-          src={captura(p.portada.escritorio)}
+          src={captura(principal.escritorio)}
           formats={['avif', 'webp']}
       fallbackFormat="webp"
           widths={[480, 800, 1200, 1600, 2000]}
@@ -96,7 +97,7 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
           <div class="galeria">
             <figure class="galeria__celular">
               <Picture
-                src={captura(p.portada.celular)}
+                src={captura(principal.celular)}
                 formats={['avif', 'webp']}
       fallbackFormat="webp"
                 widths={[240, 390, 600]}

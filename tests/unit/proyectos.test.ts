@@ -41,6 +41,10 @@ describe('proyectos', () => {
   it.each(proyectos)('$nombre tiene todas sus capturas con texto alternativo', (p) => {
     expect(existe(p.portada.escritorio)).toBe(true);
     expect(existe(p.portada.celular)).toBe(true);
+    if (p.principal) {
+      expect(existe(p.principal.escritorio)).toBe(true);
+      expect(existe(p.principal.celular)).toBe(true);
+    }
     for (const c of p.capturas) {
       expect(existe(c.imagen), c.imagen).toBe(true);
       expect(c.alt.es.length).toBeGreaterThan(10);
