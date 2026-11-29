@@ -42,7 +42,7 @@ const personaJson = JSON.stringify({
   <section class="hero contenedor" aria-labelledby="titulo-hero">
     <div class="hero__texto">
       <div class="hero__firma">
-        <Image src={foto} alt={t(idioma, 'hero.foto')} width={68} height={68} densities={[1, 2]} loading="eager" />
+        <Image src={foto} alt={t(idioma, 'hero.foto')} width={104} height={104} densities={[1, 2]} loading="eager" />
         <p>
           <span class="hero__nombre">{t(idioma, 'hero.saludo')}</span>
           <span class="hero__rol">{t(idioma, 'hero.rol')}</span>
@@ -158,14 +158,19 @@ const personaJson = JSON.stringify({
   .hero__firma {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.4rem;
+    padding: 9px 0 0 9px;
   }
 
+  /* Anillo claro separado de la foto: la foto es oscura y sin él se perdía en el fondo. */
   .hero__firma img {
-    width: 4.25rem;
-    height: 4.25rem;
+    width: 6.5rem;
+    height: 6.5rem;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px var(--lino);
+    box-shadow:
+      0 0 0 3px var(--noche),
+      0 0 0 4.5px var(--hilo),
+      0 0 0 9px color-mix(in srgb, var(--rosa) 22%, transparent);
   }
 
   .hero__firma p {
