@@ -82,7 +82,7 @@ const personaJson = JSON.stringify({
       <h2 class="seccion__titulo" id="titulo-proyectos">{t(idioma, 'proyectos.titulo')}</h2>
       <p class="seccion__bajada">{t(idioma, 'proyectos.bajada')}</p>
       <div class="proyectos">
-        {proyectos.map((p) => <FilaProyecto proyecto={p} idioma={idioma} />)}
+        {proyectos.map((p, i) => <FilaProyecto proyecto={p} idioma={idioma} orden={i} />)}
       </div>
     </div>
   </section>
@@ -337,13 +337,18 @@ const personaJson = JSON.stringify({
   @media (max-width: 60rem) {
     .hero {
       grid-template-columns: 1fr;
-      grid-template-areas: 'texto' 'tejido' 'indice';
+      grid-template-areas: 'texto' 'indice' 'tejido';
     }
 
+    /* En el celular, primero la lista de proyectos; el ñandutí después y más chico. */
     .hero__tejido {
       justify-self: center;
-      width: min(100%, 26rem);
-      margin-top: 3rem;
+      width: min(78%, 19rem);
+      margin: 2.75rem 0 0;
+    }
+
+    .indice {
+      max-width: none;
     }
 
     .sobre {

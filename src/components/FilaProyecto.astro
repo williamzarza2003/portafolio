@@ -1,15 +1,17 @@
 ---
 import { Picture } from 'astro:assets';
 import type { Proyecto } from '../data/proyectos';
+import MiniAnillo from './MiniAnillo.astro';
 import { captura } from '../lib/capturas';
 import { ruta, t, type Idioma } from '../i18n/ui';
 
 interface Props {
   proyecto: Proyecto;
   idioma: Idioma;
+  orden: number;
 }
 
-const { proyecto: p, idioma } = Astro.props;
+const { proyecto: p, idioma, orden } = Astro.props;
 const textos = p.textos[idioma];
 const caso = ruta(idioma, `proyectos/${p.slug}`);
 ---
@@ -40,7 +42,7 @@ const caso = ruta(idioma, `proyectos/${p.slug}`);
     />
   </a>
   <div class="fila__texto">
-    <h3 id={`titulo-${p.slug}`}>{p.nombre}</h3>
+    <h3 id={`titulo-${p.slug}`}><MiniAnillo color={p.hilo} orden={orden} />{p.nombre}</h3>
     <p class="fila__resumen">{textos.resumen}</p>
     <p class="fila__stack">{p.stack.slice(0, 5).join(', ')}</p>
     <a class="boton boton--lleno fila__caso" href={caso}>
@@ -98,15 +100,6 @@ const caso = ruta(idioma, `proyectos/${p.slug}`);
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  /* El hilo del proyecto, el mismo color que su anillo en el ñandutí. */
-  h3::before {
-    content: '';
-    width: 1.75rem;
-    height: 2px;
-    background: var(--color);
-    flex: none;
   }
 
   .fila__resumen {
