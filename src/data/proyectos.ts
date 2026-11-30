@@ -40,7 +40,8 @@ export interface Proyecto {
   /** Color del hilo en el ñandutí (sobre el fondo oscuro del sitio). */
   hilo: string;
   /** Paleta del proyecto para la cabecera de su caso. */
-  paleta: { fondo: string; tinta: string; acento: string };
+  /** marco: bisel alrededor de la captura principal, si la captura se funde con la cabecera. */
+  paleta: { fondo: string; tinta: string; acento: string; marco?: string };
   demo: string;
   codigo: string;
   stack: string[];
@@ -294,7 +295,8 @@ export const proyectos: Proyecto[] = [
     nombre: 'Kuarahy',
     anio: '2026',
     hilo: '#ff8a3d',
-    paleta: { fondo: '#ff6a1a', tinta: '#1d1208', acento: '#1d1208' },
+    // La portada de Kuarahy es del mismo naranja que su cabecera: el bisel oscuro la separa.
+    paleta: { fondo: '#ff6a1a', tinta: '#1d1208', acento: '#1d1208', marco: '#1d1208' },
     demo: 'https://kuarahy.vercel.app',
     codigo: 'https://github.com/williamzarza2003/kuarahy',
     stack: ['React 19', 'TypeScript', 'Three.js (React Three Fiber)', 'model-viewer', 'Blender (Python)', 'Remotion', 'Vitest'],
