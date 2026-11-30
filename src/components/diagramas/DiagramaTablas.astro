@@ -2,7 +2,7 @@
 // Diagrama de tablas dibujado a mano (posiciones fijas, no un layout automático).
 // Las relaciones van de la columna FK (lado "muchos", con pata de gallo) a la tabla referida (raya).
 import Marca from './Marca.astro';
-import type { Paleta, Relacion, Tabla } from './tipos';
+import { ANCHO_TABLA, CABEZA, FILA, MARGEN, altoTabla, type Paleta, type Relacion, type Tabla } from './tipos';
 
 interface Props {
   id: string;
@@ -16,18 +16,14 @@ interface Props {
   /** Dibujos propios del proyecto debajo de las tablas (zonas, río, etc.). */
   fondo?: string;
   leyenda: { pk: string; fk: string; auto: string; vista: string };
+  class?: string;
 }
 
-const { id, ancho, alto, titulo, descripcion, tablas, relaciones, paleta, fondo = '', leyenda } = Astro.props;
+const { id, ancho, alto, titulo, descripcion, tablas, relaciones, paleta, fondo = '', leyenda, class: clase } = Astro.props;
 
-const ANCHO_TABLA = 196;
-const CABEZA = 30;
-const FILA = 21;
-const MARGEN = 7;
 
 const porId = new Map(tablas.map((t) => [t.id, t]));
 const yFila = (t: Tabla, i: number) => t.y + CABEZA + MARGEN + i * FILA + FILA / 2;
-const altoTabla = (t: Tabla) => CABEZA + MARGEN * 2 + t.filas.length * FILA;
 const anchoDe = (t: Tabla) => t.ancho ?? ANCHO_TABLA;
 
 function camino(r: Relacion, n: number) {
@@ -66,10 +62,19 @@ function camino(r: Relacion, n: number) {
 }
 
 const caminos = relaciones.map((r, n) => ({ r, ...camino(r, n) }));
+
+// En los diagramas angostos (celular) la leyenda va en una columna.
+const angosto = ancho < 600;
+const leyendaItems: { tipo: 'pk' | 'fk' | 'auto' | 'vista'; texto: string }[] = [
+  { tipo: 'pk', texto: leyenda.pk },
+  { tipo: 'fk', texto: leyenda.fk },
+  { tipo: 'auto', texto: leyenda.auto },
+  ...(tablas.some((t) => t.vista) ? [{ tipo: 'vista' as const, texto: leyenda.vista }] : []),
+];
 ---
 
 <svg
-  class="diagrama"
+  class:list={['diagrama', clase]}
   viewBox={`0 0 ${ancho} ${alto}`}
   role="img"
   aria-labelledby={`${id}-t ${id}-d`}
@@ -124,22 +129,27 @@ const caminos = relaciones.map((r, n) => ({ r, ...camino(r, n) }));
     })
   }
 
-  <g class="leyenda" transform={`translate(24 ${alto - 22})`}>
-    <Marca tipo="pk" x={4} y={0} />
-    <text class="leyenda__texto" x="16" y="4.5">{leyenda.pk}</text>
-    <Marca tipo="fk" x={164} y={0} />
-    <text class="leyenda__texto" x="176" y="4.5">{leyenda.fk}</text>
-    <Marca tipo="auto" x={354} y={0} />
-    <text class="leyenda__texto" x="366" y="4.5">{leyenda.auto}</text>
-    {
-      tablas.some((t) => t.vista) && (
-        <g>
-          <rect x="614" y="-6.5" width="22" height="13" rx="3" class="leyenda__vista" />
-          <text class="leyenda__texto" x="644" y="4.5">{leyenda.vista}</text>
-        </g>
-      )
-    }
-  </g>
+  {
+    angosto ? (
+      <g class="leyenda" transform={`translate(24 ${alto - 22 * leyendaItems.length + 4})`}>
+        {leyendaItems.map((it, k) => (
+          <g transform={`translate(0 ${k * 22})`}>
+            {it.tipo === 'vista' ? <rect x="-4" y="-6.5" width="18" height="13" rx="3" class="leyenda__vista" /> : <Marca tipo={it.tipo} x={4} y={0} />}
+            <text class="leyenda__texto" x="22" y="4.5">{it.texto}</text>
+          </g>
+        ))}
+      </g>
+    ) : (
+      <g class="leyenda" transform={`translate(24 ${alto - 22})`}>
+        {leyendaItems.map((it, k) => (
+          <g transform={`translate(${[0, 160, 350, 610][k]} 0)`}>
+            {it.tipo === 'vista' ? <rect x="-4" y="-6.5" width="22" height="13" rx="3" class="leyenda__vista" /> : <Marca tipo={it.tipo} x={4} y={0} />}
+            <text class="leyenda__texto" x={it.tipo === 'vista' ? 26 : 16} y="4.5">{it.texto}</text>
+          </g>
+        ))}
+      </g>
+    )
+  }
 </svg>
 
 <style>

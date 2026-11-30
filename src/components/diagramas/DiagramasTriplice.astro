@@ -2,7 +2,8 @@
 // Tríplice: las tablas principales (supabase/migrations) y quién puede hacer qué según las políticas RLS.
 import DiagramaTablas from './DiagramaTablas.astro';
 import DiagramaPermisos from './DiagramaPermisos.astro';
-import type { FilaPermisos, Paleta, Relacion, Tabla } from './tipos';
+import DiagramaPermisosAngosto from './DiagramaPermisosAngosto.astro';
+import { apilar, finDe, type FilaPermisos, type Paleta, type Relacion, type Tabla } from './tipos';
 import type { Idioma } from '../../i18n/ui';
 
 interface Props {
@@ -107,6 +108,39 @@ const fondo = [
   zona(620, 44, es ? 'Lo que pasa al comprar' : 'What happens when you buy'),
   zona(900, 462, es ? 'Reglas de la plataforma' : 'Platform rules'),
 ].join('');
+
+// --- Versión angosta (celular): una columna, el río cruza de lado a lado ---------------------
+const ANGOSTO = 380;
+const porId = new Map(tablas.map((t) => [t.id, t]));
+const columna = (ids: string[]) => ids.map((id) => ({ ...porId.get(id)!, x: 56, ancho: 300 }));
+const tablasAngosto = apilar(
+  columna(['categorias', 'productos', 'variantes', 'ofertas', 'tiendas', 'pedidos', 'items', 'devoluciones', 'resenas', 'perfiles', 'cotizaciones', 'reglas']),
+  44,
+  22,
+  { pedidos: 74, cotizaciones: 34 },
+);
+const yDe = (id: string) => tablasAngosto.find((t) => t.id === id)!.y;
+const yRio = yDe('pedidos') - 52;
+const relacionesAngosto: Relacion[] = [
+  { de: 'productos', columna: 'categoria_id', a: 'categorias', filaDestino: 0, medio: 12 },
+  { de: 'variantes', columna: 'producto_id', a: 'productos', filaDestino: 0, medio: 24 },
+  { de: 'ofertas', columna: 'variante_id', a: 'variantes', filaDestino: 0, medio: 12 },
+  { de: 'ofertas', columna: 'tienda_id', a: 'tiendas', filaDestino: 0, medio: 24 },
+  { de: 'items', columna: 'pedido_id', a: 'pedidos', filaDestino: 0, medio: 12 },
+  { de: 'items', columna: 'oferta_id', a: 'ofertas', filaDestino: 0, medio: 38 },
+  { de: 'devoluciones', columna: 'item_id', a: 'items', filaDestino: 0, medio: 24 },
+  { de: 'pedidos', columna: 'comprador_id', a: 'perfiles', filaDestino: 0, lado: 'derecha', medio: 6 },
+  { de: 'tiendas', columna: 'duenio_id', a: 'perfiles', filaDestino: 0, lado: 'derecha', medio: 16 },
+];
+const zonaAngosto = (y: number, texto: string) =>
+  `<text x="56" y="${y}" fill="${paleta.tenue}" font-size="13" font-family="var(--sans)">${texto}</text>`;
+const fondoAngosto = [
+  `<path d="M0 ${yRio}C60 ${yRio - 16} 120 ${yRio + 16} 190 ${yRio}S320 ${yRio - 16} 380 ${yRio}" fill="none" stroke="#3cc2a0" stroke-opacity=".22" stroke-width="14"/>`,
+  zonaAngosto(30, es ? 'Lo que publican las tiendas' : 'What the stores publish'),
+  zonaAngosto(yDe('pedidos') - 14, es ? 'Lo que pasa al comprar' : 'What happens when you buy'),
+  zonaAngosto(yDe('cotizaciones') - 14, es ? 'Reglas de la plataforma' : 'Platform rules'),
+].join('');
+const altoAngosto = finDe(tablasAngosto) + 4 * 22 + 30;
 
 // --- Permisos (políticas RLS reales de las migraciones) ---------------------------------------
 const roles = es
@@ -282,6 +316,7 @@ const textos = es
   <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.tablasTitulo}>
     <DiagramaTablas
       id="triplice-tablas"
+      class="diagrama--ancho"
       ancho={1100}
       alto={800}
       titulo={textos.tablasTitulo}
@@ -292,6 +327,19 @@ const textos = es
       fondo={fondo}
       leyenda={textos.leyendaTablas}
     />
+    <DiagramaTablas
+      id="triplice-tablas-angosto"
+      class="diagrama--angosto"
+      ancho={ANGOSTO}
+      alto={altoAngosto}
+      titulo={textos.tablasTitulo}
+      descripcion={textos.tablasDesc}
+      tablas={tablasAngosto}
+      relaciones={relacionesAngosto}
+      paleta={paleta}
+      fondo={fondoAngosto}
+      leyenda={textos.leyendaTablas}
+    />
   </div>
   <figcaption>{textos.tablasPie}</figcaption>
 </figure>
@@ -300,6 +348,18 @@ const textos = es
   <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.permisosTitulo}>
     <DiagramaPermisos
       id="triplice-permisos"
+      class="diagrama--ancho"
+      titulo={textos.permisosTitulo}
+      descripcion={textos.permisosDesc}
+      roles={roles}
+      filas={filas}
+      notas={notas}
+      paleta={paleta}
+      leyenda={textos.leyendaPermisos}
+    />
+    <DiagramaPermisosAngosto
+      id="triplice-permisos-angosto"
+      class="diagrama--angosto"
       titulo={textos.permisosTitulo}
       descripcion={textos.permisosDesc}
       roles={roles}

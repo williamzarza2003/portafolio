@@ -2,8 +2,8 @@
 // Cambio CDE: la base (tablas de supabase/schema.sql y 02_saldos_caja.sql) y las reglas de dinero.
 import DiagramaTablas from './DiagramaTablas.astro';
 import DiagramaFlujo from './DiagramaFlujo.astro';
-import { anclas, type Nodo } from './flujo';
-import type { Paleta, Relacion, Tabla } from './tipos';
+import { altoNodo, anclas, type Carril, type Flecha, type Nodo } from './flujo';
+import { apilar, finDe, type Paleta, type Relacion, type Tabla } from './tipos';
 import type { Idioma } from '../../i18n/ui';
 
 interface Props {
@@ -177,6 +177,73 @@ const carriles = [
   { y: 444, nombre: es ? 'Pantalla TV' : 'TV screen', detalle: es ? 'sin cuenta' : 'no account' },
 ];
 
+// --- Versiones angostas (celular): una columna, legibles sin deslizar ------------------------
+const ANGOSTO = 380;
+const porId = new Map(tablas.map((t) => [t.id, t]));
+const tablasAngosto = apilar(
+  ['monedas', 'cotizaciones', 'actuales', 'perfiles', 'operaciones', 'clientes', 'sesiones', 'movimientos', 'saldos', 'conteos'].map((id) => ({
+    ...porId.get(id)!,
+    x: 56,
+    ancho: 300,
+  })),
+  20,
+  22,
+);
+const relacionesAngosto: Relacion[] = [
+  { de: 'cotizaciones', columna: 'moneda', a: 'monedas', filaDestino: 0, medio: 12 },
+  { de: 'cotizaciones', columna: 'created_at', a: 'actuales', vista: true, lado: 'derecha', medio: 10 },
+  { de: 'operaciones', columna: 'moneda', a: 'monedas', filaDestino: 0, medio: 26 },
+  { de: 'operaciones', columna: 'cajero_id', a: 'perfiles', filaDestino: 0, medio: 12 },
+  { de: 'operaciones', columna: 'cliente_id', a: 'clientes', filaDestino: 0, lado: 'derecha', medio: 8 },
+  { de: 'operaciones', columna: 'sesion_id', a: 'sesiones', filaDestino: 0, lado: 'derecha', medio: 18 },
+  { de: 'movimientos', columna: 'operacion_id', a: 'operaciones', filaDestino: 0, medio: 40 },
+  { de: 'movimientos', columna: 'sesion_id', a: 'sesiones', filaDestino: 0, medio: 12 },
+  { de: 'movimientos', columna: 'monto', a: 'saldos', vista: true, lado: 'derecha', medio: 8 },
+  { de: 'conteos', columna: 'sesion_id', a: 'sesiones', filaDestino: 0, medio: 26 },
+];
+const altoTablasAngosto = finDe(tablasAngosto) + 4 * 22 + 30;
+
+// El flujo en una columna: los carriles uno debajo del otro, las flechas entre carriles por los costados.
+const XN = 24;
+const WN = 318;
+const ordenCarriles: { nombre: string; detalle?: string; nodos: (keyof typeof nodos)[] }[] = [
+  { nombre: carriles[0].nombre, nodos: ['cotiza', 'anula'] },
+  { nombre: carriles[1].nombre, detalle: carriles[1].detalle, nodos: ['abre', 'registra', 'antes', 'despues', 'saldos', 'cierra'] },
+  { nombre: carriles[2].nombre, detalle: carriles[2].detalle, nodos: ['realtime', 'pizarra', 'respaldo'] },
+];
+const nodosAngosto: Record<string, Nodo> = {};
+const carrilesAngosto: Carril[] = [];
+let yy = 0;
+for (const c of ordenCarriles) {
+  carrilesAngosto.push({ y: yy, nombre: c.nombre, detalle: c.detalle });
+  yy += c.detalle ? 60 : 44;
+  for (const k of c.nodos) {
+    nodosAngosto[k] = { ...nodos[k], x: XN, y: yy, w: WN };
+    yy += altoNodo(nodos[k]) + 22;
+  }
+  yy += 14;
+}
+const B = Object.fromEntries(Object.entries(nodosAngosto).map(([k, v]) => [k, anclas(v)])) as Record<string, ReturnType<typeof anclas>>;
+const abajo = (de: string, a: string, extra: Partial<Flecha> = {}): Flecha => ({
+  d: `M${XN + WN / 2} ${B[de].abajo()[1]}V${nodosAngosto[a].y}`,
+  ...extra,
+});
+const flechasAngosto: Flecha[] = [
+  abajo('abre', 'registra'),
+  abajo('registra', 'antes', { acento: true }),
+  abajo('antes', 'despues', { acento: true }),
+  abajo('despues', 'saldos', { acento: true }),
+  abajo('saldos', 'cierra', { acento: true }),
+  abajo('realtime', 'pizarra', { acento: true }),
+  // El respaldo vuelve hacia arriba, a la pizarra.
+  { d: `M${XN + WN * 0.7} ${nodosAngosto.respaldo.y}V${B.pizarra.abajo()[1]}`, punteada: true },
+  // Entre carriles, por los costados.
+  { d: `M${XN + WN} ${B.cotiza.der[1]}H${XN + WN + 12}V${B.antes.der[1]}H${XN + WN}`, punteada: true },
+  { d: `M${XN + WN} ${B.cotiza.der[1] + 10}H${XN + WN + 26}V${B.realtime.der[1]}H${XN + WN}`, punteada: true },
+  { d: `M${XN} ${B.anula.izq[1]}H${XN - 12}V${B.despues.izq[1]}H${XN}`, punteada: true },
+];
+const altoFlujoAngosto = yy + 50;
+
 const textos = es
   ? {
       tablasTitulo: 'Base de datos de Cambio CDE',
@@ -208,12 +275,25 @@ const textos = es
   <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.tablasTitulo}>
     <DiagramaTablas
       id="cambio-tablas"
+      class="diagrama--ancho"
       ancho={1100}
       alto={640}
       titulo={textos.tablasTitulo}
       descripcion={textos.tablasDesc}
       tablas={tablas}
       relaciones={relaciones}
+      paleta={paleta}
+      leyenda={textos.leyendaTablas}
+    />
+    <DiagramaTablas
+      id="cambio-tablas-angosto"
+      class="diagrama--angosto"
+      ancho={ANGOSTO}
+      alto={altoTablasAngosto}
+      titulo={textos.tablasTitulo}
+      descripcion={textos.tablasDesc}
+      tablas={tablasAngosto}
+      relaciones={relacionesAngosto}
       paleta={paleta}
       leyenda={textos.leyendaTablas}
     />
@@ -225,6 +305,7 @@ const textos = es
   <div class="diagrama-marco" tabindex="0" role="group" aria-label={textos.reglasTitulo}>
     <DiagramaFlujo
       id="cambio-reglas"
+      class="diagrama--ancho"
       ancho={1100}
       alto={610}
       titulo={textos.reglasTitulo}
@@ -232,6 +313,19 @@ const textos = es
       carriles={carriles}
       nodos={Object.values(nodos)}
       flechas={flechas}
+      paleta={paleta}
+      leyenda={textos.leyendaFlujo}
+    />
+    <DiagramaFlujo
+      id="cambio-reglas-angosto"
+      class="diagrama--angosto"
+      ancho={ANGOSTO}
+      alto={altoFlujoAngosto}
+      titulo={textos.reglasTitulo}
+      descripcion={textos.reglasDesc}
+      carriles={carrilesAngosto}
+      nodos={Object.values(nodosAngosto)}
+      flechas={flechasAngosto}
       paleta={paleta}
       leyenda={textos.leyendaFlujo}
     />

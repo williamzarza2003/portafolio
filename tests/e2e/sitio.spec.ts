@@ -98,3 +98,21 @@ test('los anillos se tejen al hacer scroll (y quedan tejidos al llegar)', async 
   await page.locator('.hero__tejido').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expect.poll(() => offset('.hero .anillo[data-hilo="triplice"] path')).toBeLessThan(0.05);
 });
+
+test('los diagramas se leen sin deslizar: en el celular, su versión vertical', async ({ page, isMobile }) => {
+  for (const ruta of ['/es/proyectos/triplice/', '/en/proyectos/cambio-cde/']) {
+    await page.goto(ruta);
+    const angostos = page.locator('.diagrama--angosto');
+    const anchos = page.locator('.diagrama--ancho');
+    await expect(angostos).toHaveCount(2);
+    for (let i = 0; i < 2; i++) {
+      await expect(isMobile ? angostos.nth(i) : anchos.nth(i)).toBeVisible();
+      await expect(isMobile ? anchos.nth(i) : angostos.nth(i)).toBeHidden();
+    }
+    if (isMobile) {
+      // Nada se desliza dentro del marco: el SVG entra entero en el ancho de la pantalla.
+      const sobra = await page.locator('.diagrama-marco').first().evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(sobra).toBeLessThanOrEqual(0);
+    }
+  }
+});

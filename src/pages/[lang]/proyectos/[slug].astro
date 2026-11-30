@@ -110,7 +110,7 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
             <section class="construccion" aria-labelledby="h-construccion">
               <h2 id="h-construccion">{t(idioma, 'caso.construccion')}</h2>
               <p class="construccion__bajada">
-                {t(idioma, 'caso.construccionBajada')} <span class="construccion__desliza">{t(idioma, 'caso.desliza')}</span>
+                {t(idioma, 'caso.construccionBajada')}
               </p>
               {p.slug === 'triplice' ? <DiagramasTriplice idioma={idioma} /> : <DiagramasCambio idioma={idioma} />}
             </section>
@@ -390,7 +390,7 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
     background: var(--color);
   }
 
-  /* Los diagramas ocupan todo el ancho del caso; en el celular se deslizan. */
+  /* Los diagramas ocupan todo el ancho del caso; en el celular se muestra su versión vertical. */
   .cuerpo > .construccion > :global(.diagrama-figura) {
     grid-column: 1 / -1;
     min-width: 0;
@@ -402,8 +402,8 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
     max-width: 40rem;
   }
 
-  .construccion__desliza {
-    display: none;
+  :global(.diagrama--angosto) {
+    display: none !important;
   }
 
   :global(.diagrama-marco) {
@@ -629,12 +629,13 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
       width: min(100%, 15rem);
     }
 
-    :global(.diagrama-marco) > :global(svg) {
-      min-width: 46rem;
+    /* En el celular, la versión vertical de cada diagrama: se lee sin deslizar. */
+    :global(.diagrama--ancho) {
+      display: none !important;
     }
 
-    .construccion__desliza {
-      display: inline;
+    :global(.diagrama--angosto) {
+      display: block !important;
     }
   }
 </style>
