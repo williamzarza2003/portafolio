@@ -52,7 +52,7 @@ const personaJson = JSON.stringify({
       <p class="hero__bajada">{t(idioma, 'hero.bajada')}</p>
       <div class="hero__acciones">
         <a class="boton boton--lleno" href="#proyectos">{t(idioma, 'hero.verProyectos')}</a>
-        <a class="boton" href={contacto.cv} download="William-Zarza-CV.pdf" type="application/pdf">{t(idioma, 'hero.cv')}</a>
+        <a class="boton" href={contacto.cv[idioma]} download type="application/pdf">{t(idioma, 'hero.cv')}</a>
       </div>
     </div>
 
@@ -125,7 +125,7 @@ const personaJson = JSON.stringify({
         <li><a class="boton boton--lleno" href={`mailto:${contacto.correo}`}>{t(idioma, 'contacto.correo')}</a></li>
         <li><a class="boton" href={contacto.linkedin}>{t(idioma, 'contacto.linkedin')}</a></li>
         <li><a class="boton" href={contacto.github}>{t(idioma, 'contacto.github')}</a></li>
-        <li><a class="boton" href={contacto.cv} download="William-Zarza-CV.pdf" type="application/pdf">{t(idioma, 'contacto.cv')}</a></li>
+        <li><a class="boton" href={contacto.cv[idioma]} download type="application/pdf">{t(idioma, 'contacto.cv')}</a></li>
       </ul>
     </div>
   </section>
