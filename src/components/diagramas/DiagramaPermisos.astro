@@ -11,9 +11,10 @@ interface Props {
   notas: string[];
   paleta: Paleta;
   leyenda: Record<Acceso, string>;
+  class?: string;
 }
 
-const { id, titulo, descripcion, roles, filas, notas, paleta, leyenda } = Astro.props;
+const { id, titulo, descripcion, roles, filas, notas, paleta, leyenda, class: clase } = Astro.props;
 
 const ANCHO = 1100;
 const COL_RECURSO = 300;
@@ -26,7 +27,7 @@ const xCol = (i: number) => 20 + COL_RECURSO + i * COL + COL / 2;
 ---
 
 <svg
-  class="permisos"
+  class:list={['permisos', clase]}
   viewBox={`0 0 ${ANCHO} ${ALTO}`}
   role="img"
   aria-labelledby={`${id}-t ${id}-d`}

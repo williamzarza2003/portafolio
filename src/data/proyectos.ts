@@ -40,7 +40,8 @@ export interface Proyecto {
   /** Color del hilo en el ñandutí (sobre el fondo oscuro del sitio). */
   hilo: string;
   /** Paleta del proyecto para la cabecera de su caso. */
-  paleta: { fondo: string; tinta: string; acento: string };
+  /** marco: bisel alrededor de la captura principal, si la captura se funde con la cabecera. */
+  paleta: { fondo: string; tinta: string; acento: string; marco?: string };
   demo: string;
   codigo: string;
   stack: string[];
@@ -102,7 +103,7 @@ export const proyectos: Proyecto[] = [
     },
     textos: {
       es: {
-        resumen: 'Marketplace para la triple frontera: tiendas de Paraguay, Brasil y Argentina, con precios en tu moneda.',
+        resumen: 'Demo de tienda para comparar productos de Paraguay, Brasil y Argentina y ver los precios en tu moneda.',
         indice: 'marketplace de la frontera',
         rol: 'Todo: marca, diseño, base de datos, interfaz y pruebas',
         estado: 'Publicado, fase 5 de 6',
@@ -116,7 +117,7 @@ export const proyectos: Proyecto[] = [
             texto: 'Las reglas de acceso viven en PostgreSQL con Row Level Security: una tienda no puede ver los pedidos de otra ni un comprador puede entrar al panel, aunque alguien modifique el navegador. Las mismas migraciones corren en Supabase y en PGlite, así la demo funciona sin servidor de base y las pruebas usan Postgres de verdad.',
           },
           {
-            titulo: 'El navegador nunca calcula plata',
+            titulo: 'El servidor revisa el total al pagar',
             texto: 'Los montos se guardan en centavos de dólar. El impuesto, la conversión, los cupones y el envío están en módulos puros y probados, y el servidor recalcula todo al cobrar. Si el total cambió desde que abriste la página, avisa en vez de cobrar otro monto.',
           },
           {
@@ -124,7 +125,7 @@ export const proyectos: Proyecto[] = [
             texto: '«pava electirca» encuentra la pava eléctrica y «chaleira» busca en portugués. Es PostgreSQL puro (tsvector, vocabulario propio y trigramas); una vista materializada bajó cada búsqueda de unos 350 ms a 6 ms.',
           },
           {
-            titulo: 'Fotos propias, no de banco',
+            titulo: 'Cómo armé las imágenes del catálogo',
             texto: 'Los 323 productos se fotografiaron en un mismo estudio de Blender: 38 modelos hechos por código y unos 190 de Poly Haven (CC0). Así el catálogo se ve como una sola tienda y no como un collage.',
           },
         ],
@@ -139,7 +140,7 @@ export const proyectos: Proyecto[] = [
         pruebas: '160 pruebas con Vitest contra PostgreSQL (precios, impuestos, RLS, búsqueda, carrito) y 46 de punta a punta con Playwright en escritorio y celular.',
       },
       en: {
-        resumen: 'A marketplace for the Triple Frontier: stores from Paraguay, Brazil and Argentina, with prices in your currency.',
+        resumen: 'A marketplace demo for comparing products from Paraguay, Brazil and Argentina and seeing prices in your currency.',
         indice: 'cross-border marketplace',
         rol: 'Everything: brand, design, database, interface and tests',
         estado: 'Live, phase 5 of 6',
@@ -153,7 +154,7 @@ export const proyectos: Proyecto[] = [
             texto: 'Access rules live in PostgreSQL with Row Level Security: a store cannot read another store’s orders and a shopper cannot open the seller dashboard, even with a tampered browser. The same migrations run on Supabase and on PGlite, so the demo works without a database server and the tests run against real Postgres.',
           },
           {
-            titulo: 'The browser never calculates money',
+            titulo: 'The server checks the checkout total',
             texto: 'Amounts are stored in US cents. Tax, conversion, coupons and shipping live in pure, tested modules, and the server recalculates everything at checkout. If the total changed since you opened the page, it warns you instead of charging a different amount.',
           },
           {
@@ -161,7 +162,7 @@ export const proyectos: Proyecto[] = [
             texto: '“pava electirca” finds the electric kettle and “chaleira” searches in Portuguese. It is plain PostgreSQL (tsvector, a custom vocabulary and trigrams); a materialized view took each search from about 350 ms down to 6 ms.',
           },
           {
-            titulo: 'Our own product photos',
+            titulo: 'How I made the catalog images',
             texto: 'All 323 products were shot in the same Blender studio: 38 models built with code and about 190 from Poly Haven (CC0). The catalog looks like one store, not a collage.',
           },
         ],
@@ -224,13 +225,13 @@ export const proyectos: Proyecto[] = [
     },
     textos: {
       es: {
-        resumen: 'Sistema para casas de cambio: cotizaciones, compra y venta, caja con arqueo y la pizarra para la TV del local.',
+        resumen: 'Sistema para registrar compras y ventas de divisas, cerrar la caja y mostrar las cotizaciones en una TV.',
         indice: 'casas de cambio',
         rol: 'Todo: base de datos, interfaz y diseño',
         estado: 'Publicado, con demo abierta',
         problema: [
-          'Una casa de cambios del centro de Ciudad del Este mueve efectivo en cinco monedas todo el día. Si el total de una operación lo calcula una persona o el navegador, un error de tipeo es plata que falta al cerrar la caja.',
-          'El sistema tenía que hacer imposible ese error y, además, mostrar las cotizaciones en la TV del local como las pizarras de la avenida.',
+          'En una casa de cambios, el cajero necesita saber con qué cotización hizo cada operación y cuánto efectivo tiene que encontrar al cerrar.',
+          'Armé una caja para registrar esas operaciones y una pizarra que muestra las cotizaciones en la TV.',
         ],
         decisiones: [
           {
@@ -239,7 +240,7 @@ export const proyectos: Proyecto[] = [
           },
           {
             titulo: 'Roles con Row Level Security',
-            texto: 'El cajero opera; solo el administrador carga cotizaciones y anula. Las anulaciones generan movimientos inversos en vez de borrar datos, así el historial nunca miente.',
+            texto: 'El cajero registra operaciones. El administrador puede cambiar cotizaciones y anular operaciones. Cada anulación queda registrada como un movimiento inverso.',
           },
           {
             titulo: 'Una pizarra split-flap para la TV',
@@ -256,13 +257,13 @@ export const proyectos: Proyecto[] = [
         pruebas: '4 pruebas con Vitest del formato de montos y cotizaciones; las reglas de dinero las garantiza la base con triggers y RLS.',
       },
       en: {
-        resumen: 'A system for currency exchange shops: rates, buying and selling, cash register with end-of-day count and the board for the shop’s TV.',
+        resumen: 'A web app for recording currency trades, closing the cash register and displaying exchange rates on a TV.',
         indice: 'currency exchange shops',
         rol: 'Everything: database, interface and design',
         estado: 'Live, with an open demo',
         problema: [
-          'A currency exchange shop in downtown Ciudad del Este handles cash in five currencies all day. If a person or the browser calculates the total of a trade, a typo is money missing when the register closes.',
-          'The system had to make that mistake impossible and also show the rates on the shop’s TV, like the boards on the avenue.',
+          'At a currency exchange shop, cashiers need a record of the rate used for each trade and a way to check their cash balance before closing.',
+          'I built a cash register app to record those trades and a separate screen to show exchange rates on a TV.',
         ],
         decisiones: [
           {
@@ -271,7 +272,7 @@ export const proyectos: Proyecto[] = [
           },
           {
             titulo: 'Roles with Row Level Security',
-            texto: 'Cashiers operate; only the admin loads rates and voids trades. Voids create reverse movements instead of deleting data, so the history never lies.',
+            texto: 'Cashiers record trades. Admins can update rates and void trades. Voids add a reversing entry so the original trade stays in the history.',
           },
           {
             titulo: 'A split-flap board for the TV',
@@ -294,7 +295,8 @@ export const proyectos: Proyecto[] = [
     nombre: 'Kuarahy',
     anio: '2026',
     hilo: '#ff8a3d',
-    paleta: { fondo: '#ff6a1a', tinta: '#1d1208', acento: '#1d1208' },
+    // La portada de Kuarahy es del mismo naranja que su cabecera: el bisel oscuro la separa.
+    paleta: { fondo: '#ff6a1a', tinta: '#1d1208', acento: '#1d1208', marco: '#1d1208' },
     demo: 'https://kuarahy.vercel.app',
     codigo: 'https://github.com/williamzarza2003/kuarahy',
     stack: ['React 19', 'TypeScript', 'Three.js (React Three Fiber)', 'model-viewer', 'Blender (Python)', 'Remotion', 'Vitest'],
@@ -336,12 +338,12 @@ export const proyectos: Proyecto[] = [
     },
     textos: {
       es: {
-        resumen: 'Sitio de un termo ficticio para tereré: 3D interactivo, realidad aumentada y un comercial, todo con un solo modelo.',
+        resumen: 'Sitio para un termo de tereré ficticio que podés personalizar y girar en 3D.',
         indice: 'producto en 3D y AR',
         rol: 'Todo: producto, modelo 3D, web y video',
         estado: 'Publicado (producto ficticio)',
         problema: [
-          'Quería mostrar que puedo presentar un producto como lo haría una marca real, no con adjetivos. Kuarahy («sol» en guaraní) es un termo para tereré que mantiene el hielo 24 horas, pensado para el verano de acá.',
+          'Kuarahy es un termo para tereré que diseñé como proyecto de portafolio. Quería que se pudiera elegir el color, la tapa y el grabado y ver cómo quedaban juntos.',
           'El reto: fotos, 3D en la web, realidad aumentada y un comercial que muestren exactamente el mismo producto.',
         ],
         decisiones: [
@@ -354,7 +356,7 @@ export const proyectos: Proyecto[] = [
             texto: 'Three.js no entra en la carga inicial: la página arranca con 78 KB de JavaScript. El visor se baja cuando la sección está por aparecer, y en celulares con ahorro de datos o poca memoria se ve el render del mismo color.',
           },
           {
-            titulo: 'Realidad aumentada en cada teléfono',
+            titulo: 'Cómo se abre la realidad aumentada',
             texto: 'En Android usa WebXR o Scene Viewer y en iPhone, Quick Look, con el color y el nombre que elegiste. En la computadora aparece un QR para seguir en el celular. Lo probé en un iPhone 14 real.',
           },
         ],
@@ -368,12 +370,12 @@ export const proyectos: Proyecto[] = [
         pruebas: '5 pruebas con Vitest de la configuración guardada en la URL (color, nombre con ñ y acentos, tapa y tamaño).',
       },
       en: {
-        resumen: 'Site for a fictional tereré tumbler: interactive 3D, augmented reality and an ad, all from a single model.',
+        resumen: 'A site where you can customize a fictional tereré flask and rotate it in 3D.',
         indice: 'product in 3D and AR',
         rol: 'Everything: product, 3D model, website and video',
         estado: 'Live (fictional product)',
         problema: [
-          'I wanted to show I can present a product the way a real brand would, without adjectives. Kuarahy (“sun” in Guaraní) is a tumbler for tereré, Paraguay’s iced yerba mate, that keeps ice for 24 hours.',
+          'I designed Kuarahy as a portfolio project. It’s a fictional flask for tereré, Paraguay’s cold yerba mate. I wanted visitors to see how their chosen color, lid and engraving would look together.',
           'The challenge: photos, 3D on the web, augmented reality and an ad that all show exactly the same product.',
         ],
         decisiones: [
@@ -386,7 +388,7 @@ export const proyectos: Proyecto[] = [
             texto: 'Three.js is not part of the initial load: the page starts with 78 KB of JavaScript. The viewer loads right before its section appears, and phones with data saver or low memory get the render in the same color.',
           },
           {
-            titulo: 'Augmented reality on every phone',
+            titulo: 'Opening the AR preview',
             texto: 'Android uses WebXR or Scene Viewer and iPhone uses Quick Look, with the color and name you chose. On a computer you get a QR code to continue on your phone. I tested it on a real iPhone 14.',
           },
         ],
@@ -430,12 +432,12 @@ export const proyectos: Proyecto[] = [
         imagen: 'nativa-reserva-celular',
         celular: true,
         alt: {
-          es: 'Reserva confirmada en el celular, con el ñandutí tejido',
-          en: 'Confirmed booking on a phone, with the ñandutí lace woven',
+          es: 'Pantalla de envío completado en el celular, con un ñandutí',
+          en: 'Successful request screen on a phone, with a ñandutí design',
         },
         pie: {
-          es: 'Reserva confirmada: el aviso ya llegó a Telegram.',
-          en: 'Booking confirmed: the alert is already on Telegram.',
+          es: 'Pantalla que muestra la demo después de enviar una solicitud.',
+          en: 'The demo screen after submitting a request.',
         },
       },
     ],
@@ -451,10 +453,10 @@ export const proyectos: Proyecto[] = [
     },
     textos: {
       es: {
-        resumen: 'Sitio de una cafetería con reservas que llegan al celular del dueño por Telegram, aunque no haya ninguna PC prendida.',
-        indice: 'reservas a Telegram',
+        resumen: 'Sitio de muestra para una cafetería, con carta y un formulario de reservas que manda avisos por Telegram.',
+        indice: 'avisos por Telegram',
         rol: 'Todo: identidad, sitio, función serverless y automatización',
-        estado: 'Publicado (cafetería ficticia, reservas reales)',
+        estado: 'Demo de una cafetería ficticia',
         problema: [
           'Un local gastronómico chico no tiene quién copie reservas de un formulario a un cuaderno. Mi primera versión mandaba las reservas a un flujo de n8n en mi PC: si la PC se apagaba, las reservas se perdían.',
           'Tenía que llegar cada reserva al instante al teléfono del dueño, sin depender de una máquina prendida y sin que el cliente se quede sin respuesta si algo falla.',
@@ -466,11 +468,11 @@ export const proyectos: Proyecto[] = [
           },
           {
             titulo: 'Telegram primero, n8n opcional',
-            texto: 'El aviso va por la API de Telegram y, en paralelo, a n8n con un límite de 2,5 segundos. Si n8n no responde, la reserva queda confirmada igual.',
+            texto: 'El aviso va por la API de Telegram y, en paralelo, a n8n con un límite de 2,5 segundos. Si Telegram recibe el aviso, el formulario puede registrar el envío aunque n8n no responda.',
           },
           {
-            titulo: 'Si falla, WhatsApp con el mensaje armado',
-            texto: 'Si no llega por ningún canal, el sitio ofrece reservar por WhatsApp con fecha, hora, personas y nombre ya escritos. El cliente nunca queda frente a un error sin salida.',
+            titulo: 'Qué pasa si falla el envío',
+            texto: 'Si el aviso falla, el formulario muestra un error. El flujo original incluía un mensaje de WhatsApp prearmado como alternativa para una cafetería real.',
           },
         ],
         dificil: [
@@ -478,15 +480,15 @@ export const proyectos: Proyecto[] = [
           'La identidad: un ñandutí en SVG que se teje al cargar sobre la tierra colorada de Alto Paraná, y una carta creíble para Paraguay (chipa en rosca, mbeju, cocido quemado).',
         ],
         resultado: [
-          'Reservas reales funcionando en producción: probé una reserva de punta a punta y el aviso llegó a Telegram en segundos.',
+          'Hice un envío de prueba desde el sitio publicado y el aviso llegó a Telegram. Ese aviso permite responder al pedido de reserva.',
         ],
         pruebas: '15 pruebas con Vitest: 10 de la función de reservas (n8n colgado, Telegram caído, zona horaria, campo trampa) y 5 de la carta.',
       },
       en: {
-        resumen: 'Coffee shop site with bookings that reach the owner’s phone on Telegram, even with no computer turned on.',
-        indice: 'bookings to Telegram',
+        resumen: 'A coffee shop demo with a menu and a booking form that sends Telegram notifications.',
+        indice: 'Telegram alerts',
         rol: 'Everything: identity, site, serverless function and automation',
-        estado: 'Live (fictional café, real bookings)',
+        estado: 'Live demo for a fictional café',
         problema: [
           'A small café has nobody to copy bookings from a form into a notebook. My first version sent bookings to an n8n workflow on my computer: if the computer was off, bookings were lost.',
           'Every booking had to reach the owner’s phone instantly, without depending on a machine being on, and without leaving the customer stuck if something fails.',
@@ -498,11 +500,11 @@ export const proyectos: Proyecto[] = [
           },
           {
             titulo: 'Telegram first, n8n optional',
-            texto: 'The alert goes through the Telegram API and, in parallel, to n8n with a 2.5-second timeout. If n8n does not answer, the booking is still confirmed.',
+            texto: 'The alert goes through the Telegram API and, in parallel, to n8n with a 2.5-second timeout. If Telegram receives the alert, the form can report a successful submission even when n8n is unavailable.',
           },
           {
-            titulo: 'If it fails, WhatsApp with the message ready',
-            texto: 'If the booking reaches no channel, the site offers WhatsApp with the date, time, party size and name already written. The customer never hits a dead end.',
+            titulo: 'What happens if delivery fails',
+            texto: 'If delivery fails, the form displays an error. The original flow included a prefilled WhatsApp message as a fallback for a real café.',
           },
         ],
         dificil: [
@@ -510,7 +512,7 @@ export const proyectos: Proyecto[] = [
           'The identity: an SVG ñandutí lace that weaves itself on load over the red earth of Alto Paraná, and a menu that rings true for Paraguay (chipa, mbeju, cocido quemado).',
         ],
         resultado: [
-          'Real bookings working in production: I made one end to end and the alert reached Telegram within seconds.',
+          'I submitted a test request from the live site and the alert reached Telegram. The alert gives the recipient the information they need to reply.',
         ],
         pruebas: '15 Vitest tests: 10 for the booking function (n8n hanging, Telegram down, time zone, honeypot) and 5 for the menu.',
       },
@@ -563,7 +565,7 @@ export const proyectos: Proyecto[] = [
     },
     textos: {
       es: {
-        resumen: 'Panel para organizar las tecnologías que uso y estudio, con importación y exportación validadas.',
+        resumen: 'Una app para anotar las herramientas que estoy aprendiendo, buscarlas y guardar una copia de la lista.',
         indice: 'panel de estudio',
         rol: 'Todo: diseño, lógica y pruebas',
         estado: 'Publicado',
@@ -576,7 +578,7 @@ export const proyectos: Proyecto[] = [
             texto: 'Filtrar, ordenar y validar son funciones puras en un módulo aparte, y el estado vive en un hook propio. Así las reglas se prueban sin montar componentes.',
           },
           {
-            titulo: 'Un archivo JSON no se acepta a ciegas',
+            titulo: 'Qué revisa la importación',
             texto: 'La importación revisa estructura, categorías permitidas, campos vacíos y duplicados antes de tocar nada, y pide confirmación. Lo guardado en el navegador se valida igual al cargar.',
           },
         ],
@@ -589,7 +591,7 @@ export const proyectos: Proyecto[] = [
         pruebas: '18 pruebas con Vitest de filtrado, orden, validación e importación.',
       },
       en: {
-        resumen: 'A dashboard to organize the technologies I use and study, with validated import and export.',
+        resumen: 'An app to track the tools I’m learning, search the list and save a copy.',
         indice: 'study dashboard',
         rol: 'Everything: design, logic and tests',
         estado: 'Live',
@@ -602,7 +604,7 @@ export const proyectos: Proyecto[] = [
             texto: 'Filtering, sorting and validation are pure functions in their own module, and state lives in a custom hook. The rules are tested without mounting components.',
           },
           {
-            titulo: 'A JSON file is never accepted blindly',
+            titulo: 'What the import checks',
             texto: 'Import checks structure, allowed categories, empty fields and duplicates before touching anything, and asks for confirmation. Data saved in the browser is validated the same way on load.',
           },
         ],

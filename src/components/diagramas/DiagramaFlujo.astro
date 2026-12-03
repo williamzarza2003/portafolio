@@ -14,13 +14,16 @@ interface Props {
   flechas: Flecha[];
   paleta: Paleta;
   leyenda: { persona: string; base: string };
+  class?: string;
 }
 
-const { id, ancho, alto, titulo, descripcion, carriles, nodos, flechas, paleta, leyenda } = Astro.props;
+const { id, ancho, alto, titulo, descripcion, carriles, nodos, flechas, paleta, leyenda, class: clase } = Astro.props;
+// En la versión angosta (celular) la leyenda va en dos renglones.
+const angosto = ancho < 600;
 ---
 
 <svg
-  class="flujo"
+  class:list={['flujo', clase]}
   viewBox={`0 0 ${ancho} ${alto}`}
   role="img"
   aria-labelledby={`${id}-t ${id}-d`}
@@ -83,11 +86,13 @@ const { id, ancho, alto, titulo, descripcion, carriles, nodos, flechas, paleta, 
     })
   }
 
-  <g transform={`translate(24 ${alto - 22})`}>
+  <g transform={`translate(24 ${alto - (angosto ? 44 : 22)})`}>
     <rect class="leyenda__persona" x="0" y="-9" width="22" height="14" rx="6" />
     <text class="leyenda__texto" x="30" y="2">{leyenda.persona}</text>
-    <rect class="leyenda__base" x="240" y="-9" width="22" height="14" rx="2" />
-    <text class="leyenda__texto" x="270" y="2">{leyenda.base}</text>
+    <g transform={angosto ? 'translate(0 22)' : 'translate(240 0)'}>
+      <rect class="leyenda__base" x="0" y="-9" width="22" height="14" rx="2" />
+      <text class="leyenda__texto" x="30" y="2">{leyenda.base}</text>
+    </g>
   </g>
 </svg>
 

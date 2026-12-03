@@ -5,7 +5,7 @@ export const contacto = {
   linkedin: 'https://www.linkedin.com/in/william-zarza-293792451/',
   github: 'https://github.com/williamzarza2003',
   repoSitio: 'https://github.com/williamzarza2003/portafolio',
-  cv: '/cv/william-zarza-cv.pdf',
+  cv: { es: '/cv/william-zarza-cv.pdf', en: '/cv/william-zarza-resume.pdf' },
 } as const;
 
 export interface GrupoHabilidades {
@@ -20,8 +20,8 @@ export const habilidades: GrupoHabilidades[] = [
     id: 'interfaz',
     titulo: { es: 'Interfaz', en: 'Interface' },
     donde: {
-      es: 'Todo lo que se ve. Accesible con teclado, con contraste AA y responsive de verdad.',
-      en: 'Everything you see. Keyboard accessible, AA contrast and truly responsive.',
+      es: 'Trabajo con interfaces para celular y escritorio, con navegación por teclado.',
+      en: 'I build interfaces for mobile and desktop and check that they work with a keyboard.',
     },
     items: ['React', 'TypeScript', 'Next.js', 'Astro', 'HTML y CSS moderno', 'SVG', 'Accesibilidad (WCAG)'],
   },
@@ -56,8 +56,8 @@ export const habilidades: GrupoHabilidades[] = [
     id: 'automatizacion',
     titulo: { es: 'Automatización y herramientas', en: 'Automation and tools' },
     donde: {
-      es: 'Avisos y flujos que trabajan solos, como las reservas de Nativa.',
-      en: 'Alerts and workflows that run on their own, like Nativa’s bookings.',
+      es: 'Por ejemplo, el formulario de Nativa avisa por Telegram cuando llega una solicitud.',
+      en: 'For example, Nativa’s booking form sends an alert to Telegram when a request comes in.',
     },
     items: ['n8n', 'Telegram Bot API', 'Git y GitHub', 'Vercel', 'Claude Code'],
   },
@@ -74,15 +74,13 @@ export const habilidades: GrupoHabilidades[] = [
 
 export const sobreMi: Record<Idioma, string[]> = {
   es: [
-    'Soy William Zarza. Vivo en Ciudad del Este, en la triple frontera entre Paraguay, Brasil y Argentina, y estoy en el tercer año de Ingeniería en Informática en la Universidad Privada del Este.',
-    'Me gusta el trabajo completo: pensar la base de datos, escribir las reglas que la protegen y que la interfaz se sienta hecha para quien la usa. Por eso mis proyectos salen de problemas de acá: una casa de cambios, una cafetería, comprar del otro lado del río.',
-    'Programo con asistentes de IA (Claude Code) para avanzar más rápido. Las decisiones de diseño, la revisión de cada cambio y las pruebas son mías.',
-    'Hablo español nativo y estoy estudiando inglés (nivel básico). Disponible para trabajo remoto en horario de Paraguay (UTC−3) y para proyectos freelance.',
+    'Soy de Ciudad del Este y estoy en cuarto año de Ingeniería en Informática en la Universidad Privada del Este.',
+    'Hago sitios y aplicaciones web. Acá podés probar un sistema de caja para casas de cambio y una web para una cafetería con avisos por Telegram.',
+    'Hablo español y estoy estudiando inglés.',
   ],
   en: [
-    'I’m William Zarza. I live in Ciudad del Este, on the Triple Frontier between Paraguay, Brazil and Argentina, and I’m in my third year of Computer Engineering at Universidad Privada del Este.',
-    'I like owning the whole job: designing the database, writing the rules that protect it and making the interface feel made for the person using it. That is why my projects come from local problems: an exchange shop, a café, shopping across the river.',
-    'I code with AI assistants (Claude Code) to move faster. The design decisions, the review of every change and the tests are mine.',
-    'Spanish is my native language and I’m studying English (basic level). Available for remote work on Paraguay time (UTC−3) and for freelance projects.',
+    'I’m from Ciudad del Este, Paraguay, and I’m in my fourth year of Computer Engineering at Universidad Privada del Este.',
+    'I build websites and web apps. You can try a cash register app for currency exchange shops and a café website with Telegram notifications here.',
+    'I speak Spanish and I’m learning English.',
   ],
 };

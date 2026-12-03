@@ -48,3 +48,26 @@ export interface FilaPermisos {
   detalle?: string;
   celdas: { acceso: Acceso; texto?: string[] }[];
 }
+
+export const ANCHO_TABLA = 196;
+export const CABEZA = 30;
+export const FILA = 21;
+export const MARGEN = 7;
+
+export const altoTabla = (t: Pick<Tabla, 'filas'>) => CABEZA + MARGEN * 2 + t.filas.length * FILA;
+
+/**
+ * Apila tablas en una columna (versión angosta para el celular): calcula la y de cada una.
+ * `separaciones` permite dejar más aire antes de una tabla puntual (por ejemplo, para un río o un título de zona).
+ */
+export function apilar(tablas: Omit<Tabla, 'y'>[], y0: number, gap: number, separaciones: Record<string, number> = {}): Tabla[] {
+  let y = y0;
+  return tablas.map((t) => {
+    y += separaciones[t.id] ?? 0;
+    const conY = { ...t, y };
+    y += altoTabla(t) + gap;
+    return conY;
+  });
+}
+
+export const finDe = (tablas: Tabla[]) => Math.max(...tablas.map((t) => t.y + altoTabla(t)));
