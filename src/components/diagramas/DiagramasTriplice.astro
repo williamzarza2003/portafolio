@@ -275,14 +275,14 @@ const filas: FilaPermisos[] = es
 
 const notas = es
   ? [
-      'Opinar exige un ítem propio y entregado: lo verifica la política de la tabla, no la página.',
-      'El registro de auditoría lo escribe solo un disparador (auditar); ninguna sesión, ni la del admin, puede escribirlo o borrarlo.',
-      'Nadie crea un pedido desde el navegador: no hay política de INSERT en pedidos; el servidor recalcula el total al cobrar.',
+      'Para opinar tenés que haber recibido ese producto. Lo revisa la política de la tabla, no la página.',
+      'El registro de auditoría lo escribe solo un trigger (auditar). Nadie puede escribirlo ni borrarlo, ni siquiera el admin.',
+      'Nadie crea un pedido desde el navegador: pedidos no tiene política de INSERT. El servidor vuelve a calcular el total al cobrar.',
     ]
   : [
-      'Reviewing requires an item of your own that was delivered: the table policy checks it, not the page.',
-      'Only a trigger (auditar) writes the audit log; no session, not even the admin’s, can write or delete it.',
-      'Nobody creates an order from the browser: orders have no INSERT policy; the server recalculates the total at checkout.',
+      'To write a review, you must have received that product. The table policy checks it, not the page.',
+      'Only a trigger (auditar) writes the audit log. Nobody can write or delete it, not even the admin.',
+      'Nobody creates an order from the browser: orders has no INSERT policy. The server calculates the total again when you pay.',
     ];
 
 const textos = es
