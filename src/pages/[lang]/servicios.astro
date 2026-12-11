@@ -1,0 +1,366 @@
+---
+import Base from '../../layouts/Base.astro';
+import MiniAnillo from '../../components/MiniAnillo.astro';
+import Nanduti from '../../components/Nanduti.astro';
+import { proyectos } from '../../data/proyectos';
+import { contacto } from '../../data/perfil';
+import { correoProyecto, pasos, servicios } from '../../data/servicios';
+import { idiomas, ruta, t, type Idioma } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return idiomas.map((lang) => ({ params: { lang } }));
+}
+
+const idioma = Astro.params.lang as Idioma;
+
+const filas = servicios.map((s) => {
+  const orden = proyectos.findIndex((p) => p.slug === s.prueba);
+  const proyecto = proyectos[orden];
+  if (!proyecto) throw new Error(`El servicio "${s.id}" apunta a un proyecto que no existe: ${s.prueba}`);
+  return { ...s, tx: s.textos[idioma], proyecto, orden };
+});
+
+const datosEstructurados = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'William Zarza',
+  url: new URL(ruta(idioma, 'servicios'), Astro.site).href,
+  email: contacto.correo,
+  address: { '@type': 'PostalAddress', addressLocality: 'Ciudad del Este', addressCountry: 'PY' },
+  sameAs: [contacto.github, contacto.linkedin],
+  makesOffer: filas.map((f) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: f.tx.nombre, description: f.tx.resuelve },
+  })),
+});
+---
+
+<Base idioma={idioma} titulo={t(idioma, 'servicios.metaTitulo')} descripcion={t(idioma, 'servicios.metaDescripcion')}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={datosEstructurados} />
+  </Fragment>
+
+  <section class="encabezado contenedor" aria-labelledby="titulo-servicios">
+    <div class="encabezado__texto">
+    <h1 id="titulo-servicios">{t(idioma, 'servicios.titulo')}</h1>
+    <p class="encabezado__bajada">{t(idioma, 'servicios.bajada')}</p>
+    <p class="encabezado__honesto">{t(idioma, 'servicios.honesto')}</p>
+    <div class="encabezado__acciones">
+      <a class="boton boton--lleno" href={correoProyecto(idioma)}>{t(idioma, 'servicios.escribir')}</a>
+      <a class="boton" href="#pasos">{t(idioma, 'servicios.verPasos')}</a>
+    </div>
+    </div>
+    <Nanduti class="encabezado__tejido" />
+  </section>
+
+  <section class="seccion" id="lista" aria-labelledby="titulo-lista">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-lista">{t(idioma, 'servicios.listaTitulo')}</h2>
+      <ul class="servicios" role="list">
+        {
+          filas.map((f) => (
+            <li class="servicio" id={f.id} style={`--color:${f.proyecto.hilo}`}>
+              <div class="servicio__cabeza">
+                <h3 id={`h-${f.id}`}>
+                  <MiniAnillo color={f.proyecto.hilo} orden={f.orden} />
+                  {f.tx.nombre}
+                </h3>
+                <p class="servicio__resuelve">{f.tx.resuelve}</p>
+                <a class="servicio__preguntar" href={correoProyecto(idioma, f.tx.nombre)}>
+                  {t(idioma, 'servicios.preguntar')}
+                  <span class="visualmente-oculto">: {f.tx.nombre}</span>
+                </a>
+              </div>
+              <div>
+                <p class="servicio__rotulo">{t(idioma, 'servicios.incluye')}</p>
+                <ul class="servicio__incluye">
+                  {f.tx.incluye.map((x) => <li>{x}</li>)}
+                </ul>
+              </div>
+              <dl class="servicio__ficha">
+                <div>
+                  <dt>{t(idioma, 'servicios.plazo')}</dt>
+                  <dd>{f.tx.plazo}</dd>
+                </div>
+                <div>
+                  <dt>{t(idioma, 'servicios.prueba')}</dt>
+                  <dd>
+                    {f.tx.queSeVe}{' '}
+                    <a href={ruta(idioma, `proyectos/${f.proyecto.slug}`)}>
+                      {t(idioma, 'servicios.verCaso')}<span class="visualmente-oculto">: {f.proyecto.nombre}</span>
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="nota">{t(idioma, 'servicios.plazoNota')}</p>
+    </div>
+  </section>
+
+  <section class="seccion" id="pasos" aria-labelledby="titulo-pasos">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-pasos">{t(idioma, 'servicios.pasosTitulo')}</h2>
+      <ol class="pasos">
+        {
+          pasos[idioma].map((p) => (
+            <li>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mantenimiento">
+        <h3>{t(idioma, 'servicios.mantTitulo')}</h3>
+        <p>{t(idioma, 'servicios.mantTexto')}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="seccion contacto" id="contacto" aria-labelledby="titulo-contacto">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-contacto">{t(idioma, 'servicios.contactoTitulo')}</h2>
+      <p class="seccion__bajada">{t(idioma, 'servicios.contactoTexto')}</p>
+      <a class="contacto__correo" href={correoProyecto(idioma)}>{contacto.correo}</a>
+      <ul class="contacto__enlaces">
+        <li><a class="boton boton--lleno" href={correoProyecto(idioma)}>{t(idioma, 'servicios.escribir')}</a></li>
+        <li><a class="boton" href={contacto.linkedin}>{t(idioma, 'contacto.linkedin')}</a></li>
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .encabezado {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4.5rem);
+  }
+
+  /* El mismo ñandutí del inicio, quieto: cada hilo de color abajo es uno de sus anillos. */
+  .encabezado :global(.encabezado__tejido) {
+    width: min(100%, 26rem);
+    justify-self: end;
+  }
+
+  @media (max-width: 52rem) {
+    .encabezado {
+      grid-template-columns: 1fr;
+    }
+
+    .encabezado :global(.encabezado__tejido) {
+      display: none;
+    }
+  }
+
+  h1 {
+    font-size: var(--t-5);
+    letter-spacing: -0.01em;
+    max-width: 18ch;
+  }
+
+  .encabezado__bajada {
+    margin-top: 1.25rem;
+    max-width: 36rem;
+    font-size: var(--t-2);
+    line-height: 1.45;
+  }
+
+  .encabezado__honesto {
+    margin-top: 1rem;
+    max-width: 38rem;
+    color: var(--humo);
+  }
+
+  .encabezado__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .servicios {
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Cada servicio lleva el hilo del proyecto que lo demuestra: el mismo color de su anillo en el ñandutí. */
+  .servicio {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+    padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
+    border-top: 1px solid var(--lino);
+    scroll-margin-top: 5rem;
+  }
+
+  .servicio::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 4.5rem;
+    height: 2px;
+    background: var(--color);
+  }
+
+  .servicio:last-child {
+    border-bottom: 1px solid var(--lino);
+  }
+
+  .servicio h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--t-3);
+  }
+
+  .servicio__resuelve {
+    margin-top: 0.75rem;
+    max-width: 30rem;
+  }
+
+  .servicio__preguntar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .servicio__rotulo,
+  .servicio__ficha dt {
+    font-size: var(--t-0);
+    font-weight: 500;
+    color: var(--humo);
+  }
+
+  .servicio__incluye {
+    margin: 0.5rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .servicio__incluye li + li {
+    margin-top: 0.3rem;
+  }
+
+  .servicio__incluye li::marker {
+    color: var(--color);
+  }
+
+  .servicio__ficha {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    align-content: start;
+  }
+
+  .servicio__ficha dd {
+    margin: 0.3rem 0 0;
+  }
+
+  .nota {
+    margin-top: 1.25rem;
+    color: var(--humo);
+    font-size: var(--t-0);
+  }
+
+  .pasos {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+  }
+
+  .pasos li {
+    counter-increment: paso;
+    padding-top: 1rem;
+    border-top: 1px solid var(--lino);
+  }
+
+  .pasos li::before {
+    content: counter(paso);
+    display: block;
+    font-family: var(--serif);
+    font-size: var(--t-4);
+    line-height: 1;
+    color: var(--sol);
+    margin-bottom: 0.75rem;
+  }
+
+  .pasos h3 {
+    font-size: var(--t-2);
+  }
+
+  .pasos p {
+    margin-top: 0.5rem;
+    color: var(--humo);
+  }
+
+  .mantenimiento {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    max-width: 40rem;
+  }
+
+  .mantenimiento h3 {
+    font-size: var(--t-3);
+  }
+
+  .mantenimiento p {
+    margin-top: 0.75rem;
+  }
+
+  .contacto__correo {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font-family: var(--serif);
+    font-size: clamp(1.25rem, 0.9rem + 1.8vw, 2rem);
+    overflow-wrap: anywhere;
+  }
+
+  .contacto__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 64rem) {
+    .servicio {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .servicio__cabeza {
+      grid-column: 1 / -1;
+    }
+
+    .pasos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .servicio,
+    .pasos {
+      grid-template-columns: 1fr;
+    }
+
+    .encabezado__acciones .boton,
+    .contacto__enlaces li,
+    .contacto__enlaces .boton {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

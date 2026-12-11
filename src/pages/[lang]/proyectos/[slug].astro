@@ -6,6 +6,7 @@ import DiagramasTriplice from '../../../components/diagramas/DiagramasTriplice.a
 import DiagramasCambio from '../../../components/diagramas/DiagramasCambio.astro';
 import { proyectos, siguienteProyecto, type Proyecto, type Puntajes } from '../../../data/proyectos';
 import { captura } from '../../../lib/capturas';
+import { correoProyecto, servicios } from '../../../data/servicios';
 import { idiomas, ruta, t, type ClaveUi, type Idioma } from '../../../i18n/ui';
 
 export function getStaticPaths() {
@@ -29,6 +30,7 @@ const filas: { clave: ClaveUi; puntajes: Puntajes }[] = [
 const todos = [...p.lighthouse.celular, ...p.lighthouse.escritorio];
 const rangoLighthouse = Math.min(...todos) === 100 ? '100' : `${Math.min(...todos)}–100`;
 const nivel = (n: number) => (n >= 90 ? 'bien' : n >= 50 ? 'medio' : 'mal');
+const serviciosDelProyecto = servicios.filter((s) => s.prueba === p.slug);
 const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case study'} · William Zarza`;
 ---
 
@@ -190,6 +192,29 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
         </section>
       </div>
 
+      {
+        serviciosDelProyecto.length > 0 && (
+          <aside class="negocio" aria-labelledby="h-negocio">
+            <h2 id="h-negocio">{t(idioma, 'caso.negocioTitulo')}</h2>
+            <p>{t(idioma, 'caso.negocioTexto')}</p>
+            <ul class="negocio__lista" role="list">
+              {serviciosDelProyecto.map((s) => (
+                <li>
+                  <a href={`${ruta(idioma, 'servicios')}#${s.id}`}>{s.textos[idioma].nombre}</a>
+                  <span>{s.textos[idioma].resuelve}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="negocio__acciones">
+              <a class="boton boton--lleno" href={correoProyecto(idioma, serviciosDelProyecto.length === 1 ? serviciosDelProyecto[0].textos[idioma].nombre : undefined)}>
+                {t(idioma, 'caso.negocioEscribir')}
+              </a>
+              <a class="boton" href={ruta(idioma, 'servicios')}>{t(idioma, 'caso.negocioVer')}</a>
+            </div>
+          </aside>
+        )
+      }
+
       <nav class="siguiente" aria-label={t(idioma, 'caso.siguiente')} style={`--color-sig:${siguiente.hilo}`}>
         <a href={ruta(idioma, `proyectos/${siguiente.slug}`)}>
           <span class="siguiente__etiqueta">{t(idioma, 'caso.siguiente')}</span>
@@ -202,6 +227,60 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
 </Base>
 
 <style>
+  .negocio {
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border: 1px solid var(--lino);
+    border-top: 2px solid var(--color);
+    border-radius: 6px;
+    background: var(--noche-2);
+  }
+
+  .negocio h2 {
+    font-size: var(--t-3);
+  }
+
+  .negocio > p {
+    margin-top: 0.6rem;
+    color: var(--humo);
+  }
+
+  .negocio__lista {
+    display: grid;
+    gap: 0.75rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .negocio__lista li {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .negocio__lista a {
+    font-weight: 500;
+    width: fit-content;
+  }
+
+  .negocio__lista span {
+    color: var(--humo);
+  }
+
+  .negocio__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    .negocio__acciones .boton {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
   .portada {
     background: var(--p-fondo);
     color: var(--p-tinta);

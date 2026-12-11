@@ -14,6 +14,7 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 
 - **Inicio:** presentación con foto, los cinco proyectos, cómo trabajo (habilidades agrupadas por la parte del trabajo en la que entran, sin barras de porcentaje), sobre mí y contacto con el CV en PDF.
 - **Cinco casos de estudio:** [Tríplice](https://triplice-beta.vercel.app), [Cambio CDE](https://cambio-cde-delta.vercel.app/acerca), [Kuarahy](https://kuarahy.vercel.app), [Nativa Café](https://nativa-cafe.vercel.app) y [DEVSPACE](https://devspace-mu.vercel.app). Cada uno cuenta el problema, lo que decidí, lo difícil y el resultado, con capturas, tecnologías, los puntajes de Lighthouse de su sitio publicado y sus pruebas automáticas.
+- **Servicios** (`/es/servicios/`, `/en/servicios/`): siete servicios para negocios. Cada uno enlaza al proyecto propio que lo demuestra (no hay testimonios ni clientes inventados), trae su plazo orientativo y un correo ya armado con asunto y preguntas. También explica los cinco pasos de trabajo con un cliente y el mantenimiento mensual. Sin precios públicos: el presupuesto va por escrito. Cada caso de estudio termina con "¿Tenés un negocio parecido?" y el servicio que le corresponde.
 - **Dos idiomas** con rutas propias (`/es/…` y `/en/…`), `hreflang`, sitemap con las dos versiones y un selector que lleva a la misma página en el otro idioma. `/` redirige según el idioma del navegador.
 
 ## Diseño
@@ -39,8 +40,8 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 
 ## Calidad
 
-- **Vitest (51 pruebas):** textos completos en los dos idiomas, rutas, datos y cifras de cada proyecto, contraste y geometría del ñandutí.
-- **Playwright (64 pruebas, escritorio y celular):** las 12 páginas cargan, tienen un solo `h1`, no desbordan a lo ancho y pasan **axe** con WCAG 2.1 AA (diagramas incluidos); selector de idioma, índice, anillo encendido, tejido con scroll, foco, CV, 404 y sitemap.
+- **Vitest (69 pruebas):** servicios (cada uno apunta a un proyecto real y tiene sus textos en los dos idiomas, correo bien codificado), textos completos en los dos idiomas, rutas, datos y cifras de cada proyecto, contraste y geometría del ñandutí.
+- **Playwright (82 pruebas, escritorio y celular; 2 se saltean en el celular porque son de hover y teclado):** las 14 páginas cargan, tienen un solo `h1`, no desbordan a lo ancho y pasan **axe** con WCAG 2.1 AA (diagramas incluidos); selector de idioma, índice, anillo encendido, tejido con scroll, foco, CV, 404 y sitemap; servicios enlazados a sus casos, caso que lleva a su servicio y menú con la página actual.
 - **Lighthouse:** ver la tabla de abajo.
 
 **Lighthouse 12, build de producción en local** (29/11/2026). Orden: Rendimiento / Accesibilidad / Buenas prácticas / SEO.
@@ -95,6 +96,7 @@ My personal portfolio: who I am, five live projects with their case studies and 
 
 - **Home:** intro with photo, the five projects, how I work (skills grouped by the part of the job they cover, no percentage bars), about me and contact with a downloadable résumé.
 - **Five case studies:** Tríplice, Cambio CDE, Kuarahy, Nativa Café and DEVSPACE. Each covers the problem, what I decided, the hard part and the result, with screenshots, stack, Lighthouse scores of the live site and its automated tests.
+- **Services** (`/es/servicios/`, `/en/servicios/`): seven services for businesses. Each one links to the project that proves it (no made-up clients or reviews), with an estimated timeline and a ready email with subject and questions. It also explains the five steps of working with a client and monthly maintenance. No public prices: quotes are written for each case. Every case study ends with "Do you have a similar business?" and the matching service.
 - **Two languages** with their own routes (`/es/…`, `/en/…`), `hreflang`, a sitemap with both versions and a switcher that keeps you on the same page. `/` redirects based on the browser language.
 
 ### Design
@@ -116,7 +118,7 @@ My personal portfolio: who I am, five live projects with their case studies and 
 
 ### Quality
 
-- **Vitest (51 tests)** and **Playwright (64 tests on desktop and mobile)**, including **axe** WCAG 2.1 AA checks on all 12 pages. Lighthouse (local production build): 100 in all four categories on mobile and desktop, CLS 0.
+- **Vitest (69 tests)** and **Playwright (82 tests on desktop and mobile)**, including **axe** WCAG 2.1 AA checks on all 14 pages. Lighthouse (local production build): 100 in all four categories on mobile and desktop, CLS 0.
 
 ### Run it
 

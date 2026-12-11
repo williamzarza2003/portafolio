@@ -6,6 +6,7 @@ import FilaProyecto from '../../components/FilaProyecto.astro';
 import foto from '../../assets/william-zarza.jpg';
 import { proyectos } from '../../data/proyectos';
 import { contacto, habilidades, sobreMi } from '../../data/perfil';
+import { servicios } from '../../data/servicios';
 import { idiomas, ruta, t, type Idioma } from '../../i18n/ui';
 
 export function getStaticPaths() {
@@ -87,6 +88,26 @@ const personaJson = JSON.stringify({
     </div>
   </section>
 
+  <section class="seccion servicios-inicio" id="servicios" aria-labelledby="titulo-servicios-inicio">
+    <div class="contenedor">
+      <h2 class="seccion__titulo" id="titulo-servicios-inicio">{t(idioma, 'inicio.serviciosTitulo')}</h2>
+      <p class="seccion__bajada">{t(idioma, 'inicio.serviciosBajada')}</p>
+      <ul class="servicios-inicio__lista" role="list">
+        {
+          servicios.map((s) => {
+            const p = proyectos.find((x) => x.slug === s.prueba);
+            return (
+              <li style={`--color:${p?.hilo}`}>
+                <a href={`${ruta(idioma, 'servicios')}#${s.id}`}>{s.textos[idioma].nombre}</a>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a class="boton boton--lleno servicios-inicio__ver" href={ruta(idioma, 'servicios')}>{t(idioma, 'inicio.serviciosVer')}</a>
+    </div>
+  </section>
+
   <section class="seccion" id="habilidades" aria-labelledby="titulo-habilidades">
     <div class="contenedor">
       <h2 class="seccion__titulo" id="titulo-habilidades">{t(idioma, 'habilidades.titulo')}</h2>
@@ -132,6 +153,45 @@ const personaJson = JSON.stringify({
 </Base>
 
 <style>
+  .servicios-inicio__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    max-width: 52rem;
+  }
+
+  .servicios-inicio__lista a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.35rem 0.95rem;
+    border: 1px solid var(--lino);
+    border-radius: 999px;
+    color: var(--hilo);
+    text-decoration: none;
+    transition: border-color 0.15s;
+  }
+
+  .servicios-inicio__lista a::before {
+    content: '';
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--color);
+  }
+
+  .servicios-inicio__lista a:hover {
+    border-color: var(--color);
+  }
+
+  .servicios-inicio__ver {
+    margin-top: 2rem;
+  }
+
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);

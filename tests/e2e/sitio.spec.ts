@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { proyectos } from '../../src/data/proyectos';
 
-const paginas = ['/es/', '/en/', ...proyectos.flatMap((p) => [`/es/proyectos/${p.slug}/`, `/en/proyectos/${p.slug}/`])];
+const paginas = ['/es/', '/en/', '/es/servicios/', '/en/servicios/', ...proyectos.flatMap((p) => [`/es/proyectos/${p.slug}/`, `/en/proyectos/${p.slug}/`])];
 
 test.describe('cada página', () => {
   for (const ruta of paginas) {
@@ -115,4 +115,24 @@ test('los diagramas se leen sin deslizar: en el celular, su versión vertical', 
       expect(sobra).toBeLessThanOrEqual(0);
     }
   }
+});
+
+test('servicios: cada uno enlaza al caso que lo demuestra y trae un correo armado', async ({ page }) => {
+  await page.goto('/es/servicios/');
+  const filas = page.locator('.servicio');
+  await expect(filas).toHaveCount(7);
+  await expect(page.locator('#sistema a[href="/es/proyectos/cambio-cde/"]')).toBeVisible();
+  const correo = await page.locator('#catalogo .servicio__preguntar').getAttribute('href');
+  expect(correo).toMatch(/^mailto:williamzarza095@gmail\.com\?subject=/);
+});
+
+test('desde un caso de estudio se llega al servicio correspondiente', async ({ page }) => {
+  await page.goto('/es/proyectos/nativa-cafe/');
+  await page.locator('.negocio__lista a').first().click();
+  await expect(page).toHaveURL(/\/es\/servicios\/#pagina$/);
+});
+
+test('el menú marca Servicios como página actual', async ({ page }) => {
+  await page.goto('/en/servicios/');
+  await expect(page.locator('.cabecera a[aria-current="page"]')).toHaveText('Services');
 });

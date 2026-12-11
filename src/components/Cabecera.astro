@@ -25,9 +25,10 @@ const inicio = ruta(idioma);
   <nav aria-label={idioma === 'es' ? 'Principal' : 'Main'}>
     <ul>
       <li><a href={`${inicio}#proyectos`}>{t(idioma, 'nav.proyectos')}</a></li>
+      <li><a href={ruta(idioma, 'servicios')} aria-current={Astro.url.pathname === ruta(idioma, 'servicios') ? 'page' : undefined}>{t(idioma, 'nav.servicios')}</a></li>
       <li class="opcional"><a href={`${inicio}#habilidades`}>{t(idioma, 'nav.habilidades')}</a></li>
       <li class="opcional"><a href={`${inicio}#sobre-mi`}>{t(idioma, 'nav.sobre')}</a></li>
-      <li><a href={`${inicio}#contacto`}>{t(idioma, 'nav.contacto')}</a></li>
+      <li class="opcional-movil"><a href={`${inicio}#contacto`}>{t(idioma, 'nav.contacto')}</a></li>
       <li>
         <a class="cabecera__idioma" href={traducirRuta(Astro.url.pathname, otro)} hreflang={htmlLang[otro]} lang={htmlLang[otro]}>
           <span class="largo">{t(idioma, 'nav.idioma')}</span>
@@ -89,7 +90,8 @@ const inicio = ruta(idioma);
     font-size: var(--t-0);
   }
 
-  nav a:hover {
+  nav a:hover,
+  nav a[aria-current='page'] {
     color: var(--hilo);
   }
 
@@ -141,6 +143,11 @@ const inicio = ruta(idioma);
 
     ul {
       gap: 0.6rem;
+    }
+
+    /* Cada página termina con su bloque de contacto: en el celular el menú deja lugar a Servicios. */
+    .opcional-movil {
+      display: none;
     }
   }
 </style>
