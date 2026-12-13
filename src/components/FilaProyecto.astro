@@ -49,7 +49,7 @@ const caso = ruta(idioma, `proyectos/${p.slug}`);
       {t(idioma, 'proyectos.leer')} {p.nombre}
     </a>
     <ul class="fila__acciones">
-      <li><a href={p.demo}>{t(idioma, 'proyectos.demo')}</a></li>
+      {p.demo && <li><a href={p.demo}>{t(idioma, 'proyectos.demo')}</a></li>}
       <li><a href={p.codigo}>{t(idioma, 'proyectos.codigo')}</a></li>
     </ul>
   </div>

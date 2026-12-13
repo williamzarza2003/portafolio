@@ -43,7 +43,7 @@ const titulo = `${p.nombre} · ${idioma === 'es' ? 'caso de estudio' : 'case stu
           <h1>{p.nombre}</h1>
           <p class="portada__resumen">{tx.resumen}</p>
           <div class="portada__acciones">
-            <a class="boton boton--proyecto" href={p.demo}>{t(idioma, 'proyectos.demo')}</a>
+            {p.demo && <a class="boton boton--proyecto" href={p.demo}>{t(idioma, 'proyectos.demo')}</a>}
             <a class="boton boton--contorno" href={p.codigo}>{t(idioma, 'proyectos.codigo')}</a>
           </div>
         </div>

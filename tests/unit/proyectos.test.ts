@@ -35,8 +35,8 @@ describe('proyectos', () => {
     });
   });
 
-  it.each(proyectos)('$nombre enlaza a la demo y al código por https', (p) => {
-    expect(p.demo).toMatch(/^https:\/\//);
+  it.each(proyectos)('$nombre enlaza al código y, si tiene, a la demo por https', (p) => {
+    if (p.demo) expect(p.demo).toMatch(/^https:\/\//);
     expect(p.codigo).toMatch(/^https:\/\/github\.com\/williamzarza2003\//);
   });
 

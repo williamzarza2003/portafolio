@@ -42,7 +42,8 @@ export interface Proyecto {
   /** Paleta del proyecto para la cabecera de su caso. */
   /** marco: bisel alrededor de la captura principal, si la captura se funde con la cabecera. */
   paleta: { fondo: string; tinta: string; acento: string; marco?: string };
-  demo: string;
+  /** Sin demo mientras no haya una que cargue. */
+  demo?: string;
   codigo: string;
   stack: string[];
   lighthouse: { celular: Puntajes; escritorio: Puntajes };
@@ -62,7 +63,7 @@ export const proyectos: Proyecto[] = [
     anio: '2026',
     hilo: '#3cc2a0',
     paleta: { fondo: '#0f3d35', tinta: '#eef6f2', acento: '#f6c744' },
-    demo: 'https://triplice-beta.vercel.app',
+    // Vercel pausó la cuenta hasta el 08/01/2027. Volver a poner: demo: 'https://triplice-beta.vercel.app',
     codigo: 'https://github.com/williamzarza2003/triplice',
     stack: ['Next.js 16', 'React 19', 'TypeScript', 'PostgreSQL', 'Supabase (Auth, RLS)', 'PGlite', 'Stripe en modo de prueba', 'Blender', 'Vitest', 'Playwright'],
     lighthouse: { celular: [92, 100, 100, 100], escritorio: [100, 100, 100, 100] },
