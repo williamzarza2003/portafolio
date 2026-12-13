@@ -25,8 +25,8 @@ test.describe('cada página', () => {
 test('el inicio en español tiene lang, hreflang y la imagen para compartir', async ({ page }) => {
   await page.goto('/es/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-PY');
-  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://williamzarza.vercel.app/en/');
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://williamzarza.vercel.app/og-es.png');
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', 'https://williamzarza.pages.dev/en/');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://williamzarza.pages.dev/og-es.png');
 });
 
 test('el selector de idioma lleva a la misma página en inglés', async ({ page }) => {
@@ -82,7 +82,7 @@ test('una dirección que no existe muestra la 404 en los dos idiomas', async ({ 
 test('el sitemap incluye los dos idiomas', async ({ request }) => {
   const r = await request.get('/sitemap-0.xml');
   const xml = await r.text();
-  expect(xml).toContain('https://williamzarza.vercel.app/es/proyectos/triplice/');
+  expect(xml).toContain('https://williamzarza.pages.dev/es/proyectos/triplice/');
   expect(xml).toContain('hreflang="en"');
 });
 

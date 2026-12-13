@@ -5,11 +5,11 @@ import { mkdir } from 'node:fs/promises';
 
 const sitios = [
   { slug: 'triplice', url: 'https://triplice-beta.vercel.app/es' },
-  { slug: 'cambio-cde', url: 'https://cambio-cde-delta.vercel.app/pantalla' },
-  { slug: 'cambio-cde-acerca', url: 'https://cambio-cde-delta.vercel.app/acerca' },
-  { slug: 'kuarahy', url: 'https://kuarahy.vercel.app/' },
-  { slug: 'nativa', url: 'https://nativa-cafe.vercel.app/' },
-  { slug: 'devspace', url: 'https://devspace-mu.vercel.app/' },
+  { slug: 'cambio-cde', url: 'https://cambio-cde.pages.dev/pantalla' },
+  { slug: 'cambio-cde-acerca', url: 'https://cambio-cde.pages.dev/acerca' },
+  { slug: 'kuarahy', url: 'https://kuarahy.pages.dev/' },
+  { slug: 'nativa', url: 'https://nativa-cafe.pages.dev/' },
+  { slug: 'devspace', url: 'https://devspace-william.pages.dev/' },
 ];
 const tamanios = [
   { nombre: '1440', width: 1440, height: 900, mobile: false },

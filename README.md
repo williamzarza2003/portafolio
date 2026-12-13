@@ -4,7 +4,7 @@
 
 Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de estudio y cómo contactarme. En español y en inglés.
 
-**En vivo:** [williamzarza.vercel.app](https://williamzarza.vercel.app)
+**En vivo:** [williamzarza.pages.dev](https://williamzarza.pages.dev)
 
 | Inicio | Celular | Caso de estudio |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 ## Qué hay
 
 - **Inicio:** presentación con foto, los cinco proyectos, cómo trabajo (habilidades agrupadas por la parte del trabajo en la que entran, sin barras de porcentaje), sobre mí y contacto con el CV en PDF.
-- **Cinco casos de estudio:** [Tríplice](https://triplice-beta.vercel.app), [Cambio CDE](https://cambio-cde-delta.vercel.app/acerca), [Kuarahy](https://kuarahy.vercel.app), [Nativa Café](https://nativa-cafe.vercel.app) y [DEVSPACE](https://devspace-mu.vercel.app). Cada uno cuenta el problema, lo que decidí, lo difícil y el resultado, con capturas, tecnologías, los puntajes de Lighthouse de su sitio publicado y sus pruebas automáticas.
+- **Cinco casos de estudio:** [Tríplice](https://triplice-beta.vercel.app), [Cambio CDE](https://cambio-cde.pages.dev/acerca), [Kuarahy](https://kuarahy.pages.dev), [Nativa Café](https://nativa-cafe.pages.dev) y [DEVSPACE](https://devspace-william.pages.dev). Cada uno cuenta el problema, lo que decidí, lo difícil y el resultado, con capturas, tecnologías, los puntajes de Lighthouse de su sitio publicado y sus pruebas automáticas.
 - **Servicios** (`/es/servicios/`, `/en/servicios/`): siete servicios para negocios. Cada uno enlaza al proyecto propio que lo demuestra (no hay testimonios ni clientes inventados), trae su plazo orientativo y un correo ya armado con asunto y preguntas. También explica los cinco pasos de trabajo con un cliente y el mantenimiento mensual. Sin precios públicos: el presupuesto va por escrito. Cada caso de estudio termina con "¿Tenés un negocio parecido?" y el servicio que le corresponde.
 - **Dos idiomas** con rutas propias (`/es/…` y `/en/…`), `hreflang`, sitemap con las dos versiones y un selector que lleva a la misma página en el otro idioma. `/` redirige según el idioma del navegador.
 
@@ -36,7 +36,7 @@ Mi portafolio personal: quién soy, cinco proyectos publicados con su caso de es
 - **Imágenes con `<Picture>`:** AVIF y WebP en varios anchos, con dimensiones fijas para que nada salte al cargar. Las capturas se sacan de los sitios publicados con `npm run capturas`.
 - **Fuentes servidas desde el sitio** (solo los pesos y el subconjunto latino que se usan), con `preload`.
 - **Contraste comprobado en las pruebas:** el texto de cada cabecera pasa AA (4,5:1) y cada hilo se distingue del fondo (3:1).
-- **Cabeceras de seguridad** en `vercel.json`: CSP sin scripts de terceros, `nosniff`, HSTS, `Referrer-Policy` y `Permissions-Policy`.
+- **Cabeceras de seguridad** en `public/_headers`: CSP sin scripts de terceros, `nosniff`, HSTS, `Referrer-Policy` y `Permissions-Policy`.
 
 ## Calidad
 
@@ -90,7 +90,7 @@ npm run og             # imágenes para compartir, favicon e ícono
 
 My personal portfolio: who I am, five live projects with their case studies and how to reach me. In Spanish and English.
 
-**Live:** [williamzarza.vercel.app](https://williamzarza.vercel.app/en/)
+**Live:** [williamzarza.pages.dev](https://williamzarza.pages.dev/en/)
 
 ### What’s inside
 
@@ -114,7 +114,7 @@ My personal portfolio: who I am, five live projects with their case studies and 
 - **`<Picture>` images** in AVIF and WebP at several widths, with fixed dimensions so nothing shifts on load.
 - **Self-hosted fonts** (only the weights and Latin subset in use), preloaded.
 - **Contrast checked in tests:** every header passes AA (4.5:1) and every thread stands out from the background (3:1).
-- **Security headers** in `vercel.json`: a CSP with no third-party scripts, `nosniff`, HSTS, `Referrer-Policy` and `Permissions-Policy`.
+- **Security headers** in `public/_headers`: a CSP with no third-party scripts, `nosniff`, HSTS, `Referrer-Policy` and `Permissions-Policy`.
 
 ### Quality
 

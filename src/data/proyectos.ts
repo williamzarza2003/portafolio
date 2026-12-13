@@ -184,9 +184,9 @@ export const proyectos: Proyecto[] = [
     anio: '2026',
     hilo: '#f4c542',
     paleta: { fondo: '#141414', tinta: '#f3efe6', acento: '#f5b83d' },
-    demo: 'https://cambio-cde-delta.vercel.app/acerca',
+    demo: 'https://cambio-cde.pages.dev/acerca',
     codigo: 'https://github.com/williamzarza2003/cambio-cde',
-    stack: ['React 19', 'TypeScript', 'Vite', 'Supabase (PostgreSQL, Auth, RLS, Realtime)', 'Vitest', 'Vercel'],
+    stack: ['React 19', 'TypeScript', 'Vite', 'Supabase (PostgreSQL, Auth, RLS, Realtime)', 'Vitest', 'Cloudflare Pages'],
     lighthouse: { celular: [95, 100, 100, 100], escritorio: [98, 100, 100, 100] },
     portada: { escritorio: 'cambio-cde-1440', celular: 'cambio-cde-390' },
     capturas: [
@@ -297,7 +297,7 @@ export const proyectos: Proyecto[] = [
     hilo: '#ff8a3d',
     // La portada de Kuarahy es del mismo naranja que su cabecera: el bisel oscuro la separa.
     paleta: { fondo: '#ff6a1a', tinta: '#1d1208', acento: '#1d1208', marco: '#1d1208' },
-    demo: 'https://kuarahy.vercel.app',
+    demo: 'https://kuarahy.pages.dev',
     codigo: 'https://github.com/williamzarza2003/kuarahy',
     stack: ['React 19', 'TypeScript', 'Three.js (React Three Fiber)', 'model-viewer', 'Blender (Python)', 'Remotion', 'Vitest'],
     lighthouse: { celular: [97, 100, 100, 100], escritorio: [98, 100, 100, 100] },
@@ -409,9 +409,9 @@ export const proyectos: Proyecto[] = [
     anio: '2026',
     hilo: '#e8604a',
     paleta: { fondo: '#8f3a23', tinta: '#f7ecdd', acento: '#e8b84a' },
-    demo: 'https://nativa-cafe.vercel.app',
+    demo: 'https://nativa-cafe.pages.dev',
     codigo: 'https://github.com/williamzarza2003/nativa-cafe',
-    stack: ['React 19', 'TypeScript', 'Vite', 'Vercel Functions', 'Telegram Bot API', 'n8n', 'Vitest'],
+    stack: ['React 19', 'TypeScript', 'Vite', 'Cloudflare Pages Functions', 'Telegram Bot API', 'n8n', 'Vitest'],
     lighthouse: { celular: [99, 100, 100, 100], escritorio: [100, 100, 100, 100] },
     portada: { escritorio: 'nativa-1440', celular: 'nativa-390' },
     // La portada de Nativa tiene su propio ñandutí: en el caso competía con el del sitio.
@@ -464,7 +464,7 @@ export const proyectos: Proyecto[] = [
         decisiones: [
           {
             titulo: 'La función vuelve a revisar los datos',
-            texto: 'El formulario manda los datos a una función de Vercel que los revisa otra vez con las mismas reglas del navegador. Usa la fecha de Paraguay, porque el servidor está en otra zona horaria. Un campo oculto sirve de trampa para los bots.',
+            texto: 'El formulario manda los datos a una función de Cloudflare que los revisa otra vez con las mismas reglas del navegador. Usa la fecha de Paraguay, porque el servidor está en otra zona horaria. Un campo oculto sirve de trampa para los bots.',
           },
           {
             titulo: 'Telegram primero, n8n si está',
@@ -496,7 +496,7 @@ export const proyectos: Proyecto[] = [
         decisiones: [
           {
             titulo: 'The function checks the data again',
-            texto: 'The form sends the data to a Vercel function. It checks the data again with the same rules as the browser. It uses the date in Paraguay, because the server is in another time zone. A hidden field catches bots.',
+            texto: 'The form sends the data to a Cloudflare function. It checks the data again with the same rules as the browser. It uses the date in Paraguay, because the server is in another time zone. A hidden field catches bots.',
           },
           {
             titulo: 'Telegram first, n8n if it is on',
@@ -524,7 +524,7 @@ export const proyectos: Proyecto[] = [
     anio: '2026',
     hilo: '#9b8cff',
     paleta: { fondo: '#10132a', tinta: '#e9eaf8', acento: '#9b8cff' },
-    demo: 'https://devspace-mu.vercel.app',
+    demo: 'https://devspace-william.pages.dev',
     codigo: 'https://github.com/williamzarza2003/devspace',
     stack: ['React 19', 'TypeScript', 'Vite', 'Vitest', 'ESLint', 'Prettier'],
     lighthouse: { celular: [100, 100, 100, 100], escritorio: [100, 100, 100, 100] },
